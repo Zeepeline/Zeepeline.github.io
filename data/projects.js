@@ -380,14 +380,14 @@
         ],
         note: 'Native iOS · SwiftUI · TCA · MapKit · CoreLocation · GraphQL (local repository)',
         video: {
-          src: 'assets/videos/strava_ios_reel.mp4',
-          poster: 'assets/screenshots/strava-clone/02_maps.webp',
+          src: 'assets/videos/strava_ios_reel.mp4?v=2',
+          poster: 'assets/screenshots/strava-clone/02_maps.webp?v=2',
           label: '4-screen iOS interface tour'
         },
         screenshots: [
           {
-            src: 'assets/screenshots/strava-clone/02_maps.webp',
-            caption: 'Satellite MapKit route explorer with 5K loop & elevation details',
+            src: 'assets/screenshots/strava-clone/02_maps.webp?v=2',
+            caption: 'Satellite MapKit 5.24 km UGM street loop via MKDirections',
             kind: 'device-raw',
             width: 1179,
             height: 2556
