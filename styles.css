@@ -1826,7 +1826,8 @@ html[data-theme="dark"] .plate-yellow {
 }
 
 .device-specimen > .specimen-img,
-.device-specimen > img {
+.device-specimen > img,
+.device-specimen > video {
   grid-area: media;
   border: var(--device-border);
   border-radius: var(--device-radius);
@@ -2867,6 +2868,108 @@ img.square-specimen {
   display: block;
   width: 100%;
   line-height: 0;
+}
+
+.game-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #141513;
+}
+
+.video-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.reel-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);
+}
+
+.reel-toggle:hover {
+  border-color: var(--ink);
+}
+
+.reel-toggle[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--canvas);
+}
+
+.plate-reel-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 4px;
+  animation: gentleSwap 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.plate-reel-stage[hidden] {
+  display: none;
+}
+
+.reel-video-wrap {
+  width: min(290px, 100%);
+}
+
+.reel-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border: var(--device-border);
+  border-radius: var(--device-radius);
+  background: #111;
+  box-shadow: var(--device-shadow);
+}
+
+.reel-caption {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.video-live-badge {
+  grid-area: media;
+  align-self: start;
+  justify-self: center;
+  position: relative;
+  z-index: 2;
+  margin: 10px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(17 18 16 / 82%);
+  border: 1px solid rgb(255 255 255 / 16%);
+  color: #F3F1EB;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
 }
 
 .game-img {

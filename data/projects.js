@@ -27,6 +27,11 @@
         ],
         playUrl: 'https://play.google.com/store/apps/details?id=com.gmedia.dokfin_mobile_app',
         packageId: 'com.gmedia.dokfin_mobile_app',
+        video: {
+          src: 'assets/videos/dokfin_reel.mp4',
+          poster: 'assets/screenshots/dokfin/screen_01.webp',
+          label: '4-screen walkthrough video'
+        },
         screenshots: [
           {
             src: 'assets/screenshots/dokfin/screen_01.webp',
@@ -70,6 +75,11 @@
         ],
         playUrl: 'https://play.google.com/store/apps/details?id=com.gmedia.dokpos_mobile_app',
         packageId: 'com.gmedia.dokpos_mobile_app',
+        video: {
+          src: 'assets/videos/dokpos_reel.mp4',
+          poster: 'assets/screenshots/dokpos/screen_01.webp',
+          label: '4-screen cashier walkthrough'
+        },
         screenshots: [
           {
             src: 'assets/screenshots/dokpos/screen_01.webp',
@@ -113,6 +123,11 @@
         ],
         playUrl: 'https://play.google.com/store/apps/details?id=com.gmedia.fiberstream_customer_mobile',
         packageId: 'com.gmedia.fiberstream_customer_mobile',
+        video: {
+          src: 'assets/videos/fiberstreamku_reel.mp4',
+          poster: 'assets/screenshots/fiberstreamku/screen_01.webp',
+          label: '4-screen subscriber walkthrough'
+        },
         screenshots: [
           {
             src: 'assets/screenshots/fiberstreamku/screen_01.webp',
@@ -304,6 +319,11 @@
           'SwiftData synced over iCloud CloudKit + streaming AI chat assistant with CoreText Markdown.'
         ],
         repo: 'https://github.com/Zeepeline/learning-ios',
+        video: {
+          src: 'assets/videos/pop_ios_reel.mp4',
+          poster: 'assets/screenshots/pop-activity-ios/01_tasks.png',
+          label: '5-screen native iOS walkthrough'
+        },
         screenshots: [
           {
             src: 'assets/screenshots/pop-activity-ios/01_tasks.png',
@@ -354,6 +374,11 @@
         subtitle:
           'Paginated Flutter Pokédex with prefetched lists, type filters, full evolution chains, and offline Hive favorites.',
         repo: 'https://github.com/Zeepeline/Pokedex_app',
+        video: {
+          src: 'assets/videos/pokedex_scroll.mp4',
+          poster: 'assets/screenshots/pokedex-flutter/detail_page.jpeg',
+          label: 'Live scrollable stats & evolution chain'
+        },
         screenshots: [
           {
             src: 'assets/screenshots/pokedex-flutter/home_page.jpeg',
@@ -432,13 +457,18 @@
         subtitle:
           'Top-down Souls-lite action RPG built in Godot 4 for Android and desktop, complete with touch/gamepad controls, custom GDShaders, and a headless test suite.',
         repo: 'https://github.com/Zeepeline/legend-lumina',
+        video: {
+          src: 'assets/videos/legenda_gameplay.mp4',
+          poster: 'assets/screenshots/legenda-lumina/preview_a.png',
+          label: 'Live Godot 4.7 gameplay capture — Desa Lumina'
+        },
         screenshots: [
           {
             src: 'assets/screenshots/legenda-lumina/preview_a.png',
-            caption: 'Top-down pixel-art combat & world exploration (Godot 4)',
+            caption: 'Desa Lumina — live Godot 4.7 gameplay & 4-hit combo bar',
             kind: 'landscape-media',
-            width: 1440,
-            height: 810,
+            width: 960,
+            height: 540,
             pixelated: true
           },
           {
@@ -459,6 +489,11 @@
         subtitle:
           'Web implementation of Exploding Kittens rules with deterministic bots, deadlock detection, and Cloudflare Workers deployment — tested with Vitest and Playwright.',
         repo: 'https://github.com/Zeepeline/exploding-kitten-game',
+        video: {
+          src: 'assets/videos/cardgame_preview.mp4',
+          poster: 'assets/screenshots/exploding-kittens/gameplay.png',
+          label: 'Lobby & turn-based table preview reel'
+        },
         screenshots: [
           {
             src: 'assets/screenshots/exploding-kittens/gameplay.png',

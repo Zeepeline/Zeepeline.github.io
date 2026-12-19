@@ -304,6 +304,8 @@
       '</div>' +
       '<div class="plate ' +
       plateClass +
+      '" data-reel-plate="' +
+      esc(project.id) +
       '">' +
       '<div class="campaign-grid-2" data-pager-grid="' +
       esc(project.id) +
@@ -314,6 +316,24 @@
         })
         .join('') +
       '</div>' +
+      (project.video
+        ? '<div class="plate-reel-stage" data-reel-stage="' +
+          esc(project.id) +
+          '" hidden>' +
+          '<div class="reel-video-wrap">' +
+          '<video class="reel-video auto-video" loop muted playsinline preload="none" poster="' +
+          esc(project.video.poster) +
+          '">' +
+          '<source src="' +
+          esc(project.video.src) +
+          '" type="video/mp4" />' +
+          '</video>' +
+          '</div>' +
+          '<p class="reel-caption">' +
+          esc(project.title + ' — ' + project.video.label) +
+          '</p>' +
+          '</div>'
+        : '') +
       '<div class="figure-bar">' +
       '<span class="figure-num" data-pager-fig="' +
       esc(project.id) +
@@ -333,6 +353,11 @@
       '<button type="button" class="pager-btn" data-pager-project="' +
       esc(project.id) +
       '" data-page="1" aria-pressed="false">03–04</button>' +
+      (project.video
+        ? '<button type="button" class="reel-toggle" data-reel-toggle="' +
+          esc(project.id) +
+          '" aria-pressed="false">&#9654; Video</button>'
+        : '') +
       '</div>' +
       '</div>' +
       '</div>' +
@@ -384,17 +409,36 @@
       '</div>' +
       renderBeats(dokfin.beats) +
       renderStoreProof(dokfin) +
-      '<div class="plate plate-sandstone">' +
-      '<div class="campaign-grid-4">' +
+      '<div class="plate plate-sandstone" data-reel-plate="dokfin">' +
+      '<div class="campaign-grid-4" data-reel-grid="dokfin">' +
       dokfin.screenshots
         .map(function (shot, i) {
           return renderCampaignButton(dokfin.id, dokfin.title, shot, i, true);
         })
         .join('') +
       '</div>' +
+      (dokfin.video
+        ? '<div class="plate-reel-stage" data-reel-stage="dokfin" hidden>' +
+          '<div class="reel-video-wrap">' +
+          '<video class="reel-video auto-video" loop muted playsinline preload="none" poster="' +
+          esc(dokfin.video.poster) +
+          '">' +
+          '<source src="' +
+          esc(dokfin.video.src) +
+          '" type="video/mp4" />' +
+          '</video>' +
+          '</div>' +
+          '<p class="reel-caption">Dokfin — ' +
+          esc(dokfin.video.label) +
+          '</p>' +
+          '</div>'
+        : '') +
       '<div class="figure-bar">' +
       '<span class="figure-num">FIG. 03—06</span>' +
       '<span>Official Play Store artwork</span>' +
+      (dokfin.video
+        ? '<button type="button" class="reel-toggle" data-reel-toggle="dokfin" aria-pressed="false" style="margin-left:auto">&#9654; Watch video</button>'
+        : '') +
       '</div>' +
       '</div>' +
       '</article>';
@@ -432,8 +476,34 @@
 
     root.innerHTML = dokfinHtml + pairHtml + difabikeHtml;
 
-    /* Inline 2-screen pagers for Dokfin POS & Fiberstreamku */
+    /* Inline 2-screen pagers & video walkthrough toggles for Production apps */
     root.addEventListener('click', function (e) {
+      var reelBtn = e.target.closest('.reel-toggle[data-reel-toggle]');
+      if (reelBtn) {
+        var rpid = reelBtn.getAttribute('data-reel-toggle');
+        var plateEl = root.querySelector('[data-reel-plate="' + rpid + '"]');
+        var stage = plateEl ? plateEl.querySelector('[data-reel-stage="' + rpid + '"]') : null;
+        var gridEl = plateEl
+          ? plateEl.querySelector('[data-reel-grid="' + rpid + '"], [data-pager-grid="' + rpid + '"]')
+          : null;
+        if (!stage || !gridEl) return;
+        var opening = stage.hidden;
+        stage.hidden = !opening;
+        gridEl.hidden = opening;
+        reelBtn.setAttribute('aria-pressed', String(opening));
+        reelBtn.innerHTML = opening ? '&#10005; Screens' : (rpid === 'dokfin' ? '&#9654; Watch video' : '&#9654; Video');
+        var vid = stage.querySelector('video');
+        if (vid) {
+          if (opening) {
+            vid.currentTime = 0;
+            vid.play().catch(function () {});
+          } else {
+            vid.pause();
+          }
+        }
+        return;
+      }
+
       var btn = e.target.closest('.pager-btn[data-pager-project]');
       if (!btn) return;
       var pid = btn.getAttribute('data-pager-project');
@@ -441,8 +511,24 @@
       var project = pid === 'dokpos' ? dokpos : pid === 'fiberstreamku' ? fiber : null;
       if (!project) return;
 
+      var plateForPager = root.querySelector('[data-reel-plate="' + pid + '"]');
+      if (plateForPager) {
+        var openStage = plateForPager.querySelector('[data-reel-stage="' + pid + '"]');
+        var openToggle = plateForPager.querySelector('[data-reel-toggle="' + pid + '"]');
+        if (openStage && !openStage.hidden) {
+          openStage.hidden = true;
+          var openVid = openStage.querySelector('video');
+          if (openVid) openVid.pause();
+          if (openToggle) {
+            openToggle.setAttribute('aria-pressed', 'false');
+            openToggle.innerHTML = '&#9654; Video';
+          }
+        }
+      }
+
       var grid = root.querySelector('[data-pager-grid="' + pid + '"]');
       if (!grid) return;
+      grid.hidden = false;
 
       var start = page * 2;
       var slice = project.screenshots.slice(start, start + 2);
@@ -451,6 +537,9 @@
           return renderCampaignButton(project.id, project.title, shot, start + offset, false);
         })
         .join('');
+      grid.classList.remove('is-swapping');
+      void grid.offsetWidth;
+      grid.classList.add('is-swapping');
 
       var figEl = root.querySelector('[data-pager-fig="' + pid + '"]');
       if (figEl) {
@@ -1362,26 +1451,53 @@
     var absensi = DATA.builds.absensi;
     var indexRows = DATA.builds.index || [];
 
-    var popTabsHtml = pop.screenshots
-      .map(function (shot, idx) {
-        var active = idx === 0;
-        return (
-          '<button type="button" class="pop-tab' +
-          (active ? ' is-active' : '') +
-          '" role="tab" aria-selected="' +
-          (active ? 'true' : 'false') +
-          '" tabindex="' +
-          (active ? '0' : '-1') +
-          '" data-pop-idx="' +
-          idx +
-          '">' +
-          pad2(idx + 1) +
-          ' ' +
-          esc(shot.label) +
-          '</button>'
-        );
-      })
-      .join('');
+    function renderPopVideoSlot() {
+      var v = pop.video;
+      return (
+        '<div class="pop-slot pop-slot-center">' +
+        '<button type="button" class="device-specimen shot-btn" data-lb-project="' +
+        esc(pop.id) +
+        '" data-lb-index="0" aria-label="Inspect Pop Activity Tracker screens">' +
+        '<span class="video-live-badge">&#9654; Live reel</span>' +
+        '<video class="specimen-img auto-video" autoplay loop muted playsinline preload="metadata" poster="' +
+        esc(v.poster) +
+        '">' +
+        '<source src="' +
+        esc(v.src) +
+        '" type="video/mp4" />' +
+        '</video>' +
+        '<span class="shot-caption">' +
+        esc(v.label) +
+        '</span>' +
+        '</button>' +
+        '</div>'
+      );
+    }
+
+    var popTabsHtml =
+      (pop.video
+        ? '<button type="button" class="pop-tab is-active" role="tab" aria-selected="true" tabindex="0" data-pop-reel="true">&#9654; Live reel</button>'
+        : '') +
+      pop.screenshots
+        .map(function (shot, idx) {
+          var active = !pop.video && idx === 0;
+          return (
+            '<button type="button" class="pop-tab' +
+            (active ? ' is-active' : '') +
+            '" role="tab" aria-selected="' +
+            (active ? 'true' : 'false') +
+            '" tabindex="' +
+            (active ? '0' : '-1') +
+            '" data-pop-idx="' +
+            idx +
+            '">' +
+            pad2(idx + 1) +
+            ' ' +
+            esc(shot.label) +
+            '</button>'
+          );
+        })
+        .join('');
 
     var popHtml =
       '<article class="spread-pop" id="project-pop-activity">' +
@@ -1398,7 +1514,7 @@
       '<div class="plate plate-yellow">' +
       '<div class="pop-trio" id="pop-trio" aria-live="polite">' +
       renderPopSlot(pop, 4, 'pop-slot-left') +
-      renderPopSlot(pop, 0, 'pop-slot-center') +
+      (pop.video ? renderPopVideoSlot() : renderPopSlot(pop, 0, 'pop-slot-center')) +
       renderPopSlot(pop, 1, 'pop-slot-right') +
       '</div>' +
       '<div class="pop-tabs" role="tablist" aria-label="Pop Activity Tracker screens">' +
@@ -1406,7 +1522,7 @@
       '</div>' +
       '<div class="figure-bar">' +
       '<span class="figure-num">FIG. 18—22</span>' +
-      '<span>Raw iOS captures · 1179×2564</span>' +
+      '<span>Raw iOS captures &amp; live 5-screen walkthrough · 1179×2564</span>' +
       '</div>' +
       '</div>' +
       '</article>';
@@ -1427,6 +1543,29 @@
       pokedex.screenshots
         .map(function (shot, idx) {
           var isTall = Boolean(shot.tall);
+          if (isTall && pokedex.video) {
+            return (
+              '<button type="button" class="device-specimen shot-btn is-tall" data-lb-project="' +
+              esc(pokedex.id) +
+              '" data-lb-index="' +
+              idx +
+              '" aria-label="Inspect Pokédex — ' +
+              esc(shot.caption) +
+              '">' +
+              '<span class="tall-badge">Live scroll &updownarrow;</span>' +
+              '<video class="specimen-img auto-video" autoplay loop muted playsinline preload="metadata" poster="' +
+              esc(shot.src) +
+              '">' +
+              '<source src="' +
+              esc(pokedex.video.src) +
+              '" type="video/mp4" />' +
+              '</video>' +
+              '<span class="shot-caption">' +
+              esc(shot.caption) +
+              '</span>' +
+              '</button>'
+            );
+          }
           return (
             '<button type="button" class="device-specimen shot-btn' +
             (isTall ? ' is-tall' : '') +
@@ -1457,7 +1596,7 @@
       '</div>' +
       '<div class="figure-bar">' +
       '<span class="figure-num">FIG. 23—25</span>' +
-      '<span>Raw Android captures · Hive offline storage</span>' +
+      '<span>Raw Android captures &amp; live detail scroll · Hive offline storage</span>' +
       '</div>' +
       '</div>' +
       '</article>';
@@ -1573,55 +1712,74 @@
       absensiHtml +
       indexHtml;
 
-    /* Wire Pop Activity Tracker 5-screen trio tabs */
+    /* Wire Pop Activity Tracker live reel + 5-screen trio tabs */
     var popTrio = $('#pop-trio', root);
     var popTabsWrap = $('.pop-tabs', root);
     if (popTrio && popTabsWrap) {
       var popTabs = $$('.pop-tab', popTabsWrap);
       var popTotal = pop.screenshots.length;
-      var popActive = 0;
+      var popActiveTab = 0;
 
-      function setPopIndex(idx, focusTab) {
-        popActive = ((idx % popTotal) + popTotal) % popTotal;
-        var leftIdx = (popActive - 1 + popTotal) % popTotal;
-        var rightIdx = (popActive + 1) % popTotal;
+      function activatePopTab(tabIdx, focusTab) {
+        popActiveTab = ((tabIdx % popTabs.length) + popTabs.length) % popTabs.length;
+        var activeEl = popTabs[popActiveTab];
+        var isReel = activeEl && activeEl.hasAttribute('data-pop-reel');
 
-        popTrio.innerHTML =
-          renderPopSlot(pop, leftIdx, 'pop-slot-left') +
-          renderPopSlot(pop, popActive, 'pop-slot-center') +
-          renderPopSlot(pop, rightIdx, 'pop-slot-right');
+        if (isReel && pop.video) {
+          popTrio.innerHTML =
+            renderPopSlot(pop, 4, 'pop-slot-left') +
+            renderPopVideoSlot() +
+            renderPopSlot(pop, 1, 'pop-slot-right');
+          var vid = popTrio.querySelector('video');
+          if (vid && !prefersReducedMotion()) {
+            vid.play().catch(function () {});
+          }
+        } else {
+          var screenIdx = parseInt(activeEl.getAttribute('data-pop-idx'), 10) || 0;
+          var leftIdx = (screenIdx - 1 + popTotal) % popTotal;
+          var rightIdx = (screenIdx + 1) % popTotal;
+          popTrio.innerHTML =
+            renderPopSlot(pop, leftIdx, 'pop-slot-left') +
+            renderPopSlot(pop, screenIdx, 'pop-slot-center') +
+            renderPopSlot(pop, rightIdx, 'pop-slot-right');
+        }
+
+        popTrio.classList.remove('is-swapping');
+        void popTrio.offsetWidth;
+        popTrio.classList.add('is-swapping');
 
         popTabs.forEach(function (tab, i) {
-          var on = i === popActive;
+          var on = i === popActiveTab;
           tab.classList.toggle('is-active', on);
           tab.setAttribute('aria-selected', String(on));
           tab.setAttribute('tabindex', on ? '0' : '-1');
         });
 
-        if (focusTab && popTabs[popActive]) {
-          popTabs[popActive].focus();
+        if (focusTab && popTabs[popActiveTab]) {
+          popTabs[popActiveTab].focus();
         }
       }
 
       popTabsWrap.addEventListener('click', function (e) {
-        var tab = e.target.closest('.pop-tab[data-pop-idx]');
+        var tab = e.target.closest('.pop-tab');
         if (!tab) return;
-        setPopIndex(parseInt(tab.getAttribute('data-pop-idx'), 10) || 0, false);
+        var idx = popTabs.indexOf(tab);
+        if (idx >= 0) activatePopTab(idx, false);
       });
 
       popTabsWrap.addEventListener('keydown', function (e) {
         if (e.key === 'ArrowRight') {
           e.preventDefault();
-          setPopIndex(popActive + 1, true);
+          activatePopTab(popActiveTab + 1, true);
         } else if (e.key === 'ArrowLeft') {
           e.preventDefault();
-          setPopIndex(popActive - 1, true);
+          activatePopTab(popActiveTab - 1, true);
         } else if (e.key === 'Home') {
           e.preventDefault();
-          setPopIndex(0, true);
+          activatePopTab(0, true);
         } else if (e.key === 'End') {
           e.preventDefault();
-          setPopIndex(popTotal - 1, true);
+          activatePopTab(popTabs.length - 1, true);
         }
       });
     }
@@ -1660,20 +1818,30 @@
       '" data-lb-index="0" aria-label="Inspect Legenda Lumina — ' +
       esc(poster.caption) +
       '">' +
-      '<img id="legenda-media-img" class="game-img is-pixelated" src="' +
+      '<video id="legenda-video" class="game-img game-video is-pixelated auto-video" autoplay loop muted playsinline preload="metadata" poster="' +
       esc(poster.src) +
+      '">' +
+      '<source src="' +
+      esc(legenda.video.src) +
+      '" type="video/mp4" />' +
+      '</video>' +
+      '<img id="legenda-media-img" class="game-img is-pixelated is-sprite-stage" src="' +
+      esc(sprite.src) +
       '" alt="' +
-      esc(legenda.title + ' — ' + poster.caption) +
+      esc(legenda.title + ' — ' + sprite.caption) +
       '" width="' +
-      poster.width +
+      sprite.width +
       '" height="' +
-      poster.height +
-      '" loading="lazy" decoding="async" />' +
+      sprite.height +
+      '" loading="lazy" decoding="async" hidden />' +
       '</button>' +
       '</div>' +
       '<div class="figure-bar">' +
-      '<button type="button" class="gif-toggle" id="legenda-gif-toggle" aria-pressed="false">Play 4×4 sprite sheet</button>' +
-      '<span class="figure-num">FIG. 28—29</span>' +
+      '<div class="video-controls">' +
+      '<button type="button" class="gif-toggle" id="legenda-play-toggle" aria-pressed="true">&#10074;&#10074; Pause</button>' +
+      '<button type="button" class="gif-toggle" id="legenda-gif-toggle" aria-pressed="false">4×4 sprite sheet</button>' +
+      '</div>' +
+      '<span class="figure-num">FIG. 28—29 · Live Godot 4.7 gameplay</span>' +
       '</div>' +
       '</article>' +
       '<article class="game-col-side" id="project-cardgame">' +
@@ -1692,42 +1860,73 @@
       '" data-lb-index="0" aria-label="Inspect Turn-Based Card Engine — ' +
       esc(cardShot.caption) +
       '">' +
-      '<img class="game-img" src="' +
+      '<video id="cardgame-video" class="game-img game-video auto-video" autoplay loop muted playsinline preload="metadata" poster="' +
       esc(cardShot.src) +
-      '" alt="' +
-      esc(cardgame.title + ' — ' + cardShot.caption) +
-      '" width="' +
-      cardShot.width +
-      '" height="' +
-      cardShot.height +
-      '" loading="lazy" decoding="async" />' +
+      '">' +
+      '<source src="' +
+      esc(cardgame.video.src) +
+      '" type="video/mp4" />' +
+      '</video>' +
       '</button>' +
       '</div>' +
       '<div class="figure-bar">' +
-      '<span class="figure-num">FIG. 30—31</span>' +
-      '<span>Gameplay &amp; lobby (2 screens)</span>' +
+      '<div class="video-controls">' +
+      '<button type="button" class="gif-toggle" id="cardgame-play-toggle" aria-pressed="true">&#10074;&#10074; Pause</button>' +
+      '</div>' +
+      '<span class="figure-num">FIG. 30—31 · Gameplay preview</span>' +
       '</div>' +
       '</article>' +
       '</div>';
 
     var toggleBtn = $('#legenda-gif-toggle', root);
+    var playLegendaBtn = $('#legenda-play-toggle', root);
+    var playCardBtn = $('#cardgame-play-toggle', root);
+    var legendaVideo = $('#legenda-video', root);
+    var cardVideo = $('#cardgame-video', root);
     var mediaImg = $('#legenda-media-img', root);
     var shotBtn = $('#legenda-shot-btn', root);
     var showingSprite = false;
 
-    if (toggleBtn && mediaImg && shotBtn) {
+    function wirePlayPause(btn, vid) {
+      if (!btn || !vid) return;
+      if (prefersReducedMotion()) {
+        vid.pause();
+        vid.setAttribute('data-user-paused', 'true');
+        btn.setAttribute('aria-pressed', 'false');
+        btn.innerHTML = '&#9654; Play';
+      }
+      btn.addEventListener('click', function () {
+        if (vid.paused) {
+          vid.removeAttribute('data-user-paused');
+          vid.play().catch(function () {});
+          btn.setAttribute('aria-pressed', 'true');
+          btn.innerHTML = '&#10074;&#10074; Pause';
+        } else {
+          vid.setAttribute('data-user-paused', 'true');
+          vid.pause();
+          btn.setAttribute('aria-pressed', 'false');
+          btn.innerHTML = '&#9654; Play';
+        }
+      });
+    }
+
+    wirePlayPause(playLegendaBtn, legendaVideo);
+    wirePlayPause(playCardBtn, cardVideo);
+
+    if (toggleBtn && legendaVideo && mediaImg && shotBtn) {
       toggleBtn.addEventListener('click', function () {
         showingSprite = !showingSprite;
-        var activeShot = showingSprite ? sprite : poster;
-        mediaImg.src = activeShot.src;
-        mediaImg.width = activeShot.width;
-        mediaImg.height = activeShot.height;
-        mediaImg.alt = legenda.title + ' — ' + activeShot.caption;
-        mediaImg.classList.toggle('is-sprite-stage', showingSprite);
+        legendaVideo.hidden = showingSprite;
+        mediaImg.hidden = !showingSprite;
+        if (playLegendaBtn) playLegendaBtn.hidden = showingSprite;
+        if (showingSprite) {
+          legendaVideo.pause();
+        } else if (!legendaVideo.hasAttribute('data-user-paused') && !prefersReducedMotion()) {
+          legendaVideo.play().catch(function () {});
+        }
         shotBtn.setAttribute('data-lb-index', showingSprite ? '1' : '0');
-        shotBtn.setAttribute('aria-label', 'Inspect Legenda Lumina — ' + activeShot.caption);
         toggleBtn.setAttribute('aria-pressed', String(showingSprite));
-        toggleBtn.textContent = showingSprite ? 'Show gameplay poster' : 'Play 4×4 sprite sheet';
+        toggleBtn.textContent = showingSprite ? 'Back to gameplay video' : '4×4 sprite sheet';
       });
     }
   }
@@ -2572,6 +2771,45 @@
   }
 
   /* ========================================================================
+     SMART VIEWPORT VIDEO CONTROLLER (AUTO-PLAY IN VIEW / PAUSE OFFSCREEN)
+     ======================================================================== */
+  function initVideoPlayers() {
+    var videos = $$('video.auto-video');
+    if (!videos.length) return;
+
+    if (prefersReducedMotion()) {
+      videos.forEach(function (v) {
+        v.removeAttribute('autoplay');
+        v.pause();
+      });
+      return;
+    }
+
+    if (typeof IntersectionObserver !== 'function') return;
+
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          var v = entry.target;
+          if (v.hidden || v.closest('[hidden]')) return;
+          if (entry.isIntersecting) {
+            if (!v.hasAttribute('data-user-paused')) {
+              v.play().catch(function () {});
+            }
+          } else {
+            v.pause();
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+
+    videos.forEach(function (v) {
+      io.observe(v);
+    });
+  }
+
+  /* ========================================================================
      BOOTSTRAP
      ======================================================================== */
   initTheme();
@@ -2583,4 +2821,5 @@
   initLightbox();
   initCopyEmail();
   initScrollMotion();
+  initVideoPlayers();
 })();
