@@ -940,7 +940,7 @@ html[data-theme="dark"] .theme-icon {
 }
 
 .cover-plate {
-  animation: coverRise 620ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  animation: coverRise 620ms cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards;
 }
 
 /* Topbar scroll progress hairline */
@@ -1008,6 +1008,53 @@ html.text-motion-ready .text-motion.is-exit-down {
   transition:
     opacity 360ms cubic-bezier(0.4, 0, 0.2, 1),
     transform 380ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Bidirectional scroll Entrance & Exit for images, specimens, diagrams & frames */
+html.text-motion-ready .media-motion {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(0.965);
+  transition:
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--media-stagger, 0) * 75ms),
+    transform 640ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--media-stagger, 0) * 75ms);
+  will-change: opacity, transform;
+}
+
+html.text-motion-ready .media-motion.is-enter {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+html.text-motion-ready .media-motion.is-enter.device-specimen.shot-btn:hover {
+  transform: translate3d(0, -2px, 0) scale(1);
+  transition-duration: 180ms;
+  transition-delay: 0ms;
+}
+
+html.text-motion-ready .media-motion.is-exit-up {
+  opacity: 0;
+  transform: translate3d(0, -20px, 0) scale(0.985);
+  transition:
+    opacity 380ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 400ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html.text-motion-ready .media-motion.is-exit-down {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(0.965);
+  transition:
+    opacity 380ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 400ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Smooth decode fade-in for lazy-loaded images (never abruptly flashes) */
+img.img-decoding {
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+
+img.img-decoding.is-loaded {
+  opacity: 1;
 }
 
 /* Interactive text exit & entrance on Engineering Trace stage swaps */
@@ -4188,14 +4235,6 @@ dialog.lightbox[open] {
   .cover-fig:hover .cover-shot {
     transform: none;
   }
-
-  html.text-motion-ready .text-motion,
-  html.text-motion-ready .text-motion.is-exit-up,
-  html.text-motion-ready .text-motion.is-exit-down {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
 }
 
 /* --------------------------------------------------------------------------
@@ -4229,7 +4268,11 @@ dialog.lightbox[open] {
 
   html.text-motion-ready .text-motion,
   html.text-motion-ready .text-motion.is-exit-up,
-  html.text-motion-ready .text-motion.is-exit-down {
+  html.text-motion-ready .text-motion.is-exit-down,
+  html.text-motion-ready .media-motion,
+  html.text-motion-ready .media-motion.is-exit-up,
+  html.text-motion-ready .media-motion.is-exit-down,
+  img.img-decoding {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
@@ -4372,7 +4415,11 @@ dialog.lightbox[open] {
 
   html.text-motion-ready .text-motion,
   html.text-motion-ready .text-motion.is-exit-up,
-  html.text-motion-ready .text-motion.is-exit-down {
+  html.text-motion-ready .text-motion.is-exit-down,
+  html.text-motion-ready .media-motion,
+  html.text-motion-ready .media-motion.is-exit-up,
+  html.text-motion-ready .media-motion.is-exit-down,
+  img.img-decoding {
     opacity: 1 !important;
     transform: none !important;
   }

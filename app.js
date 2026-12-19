@@ -3065,7 +3065,7 @@
   function initTextMotion() {
     if (prefersReducedMotion() || typeof IntersectionObserver !== 'function') return;
 
-    var selectors = [
+    var textSelectors = [
       '.cover-copy',
       '.chapter-rule',
       '.chapter-headline',
@@ -3079,8 +3079,24 @@
       '.contact-finale'
     ];
 
-    var nodes = $$(selectors.join(', '));
-    if (!nodes.length) return;
+    var mediaSelectors = [
+      '.cover-plate',
+      '.campaign-grid-4 > *',
+      '.campaign-grid-2 > *',
+      '.pop-trio > *',
+      '.pokedex-trio > *',
+      '.square-specimen',
+      '.compact-diagram',
+      '.diagram-plate',
+      '.trace-widget',
+      '.physics-plate',
+      '.game-frame'
+    ];
+
+    var textNodes = $$(textSelectors.join(', '));
+    var mediaNodes = $$(mediaSelectors.join(', '));
+    var allNodes = textNodes.concat(mediaNodes);
+    if (!allNodes.length) return;
 
     /* Assign subtle micro-stagger to sibling list items */
     $$('.beat-list, .chronology-list, .stack-ledger, .index-ledger').forEach(function (list) {
@@ -3089,13 +3105,37 @@
       });
     });
 
+    /* Assign smooth cascade stagger across side-by-side screenshots */
+    $$('.campaign-grid-4, .campaign-grid-2, .pop-trio, .pokedex-trio').forEach(function (group) {
+      Array.prototype.slice.call(group.children).forEach(function (item, idx) {
+        item.style.setProperty('--media-stagger', String(Math.min(idx, 4)));
+      });
+    });
+
+    /* Smooth decode fade-in for images not yet loaded from cache */
+    $$('img').forEach(function (img) {
+      if (img.id === 'lightbox-img' || img.complete) return;
+      img.classList.add('img-decoding');
+      var done = function () {
+        img.classList.add('is-loaded');
+      };
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+    });
+
     document.documentElement.classList.add('text-motion-ready');
     var vh = window.innerHeight || 900;
 
-    nodes.forEach(function (el) {
+    textNodes.forEach(function (el) {
       el.classList.add('text-motion');
+    });
+    mediaNodes.forEach(function (el) {
+      el.classList.add('media-motion');
+    });
+
+    allNodes.forEach(function (el) {
       var rect = el.getBoundingClientRect();
-      if (rect.top < vh * 0.96 && rect.bottom > 0) {
+      if (rect.top < vh * 0.98 && rect.bottom > 0) {
         el.classList.add('is-enter');
       } else if (rect.bottom <= 0) {
         el.classList.add('is-exit-up');
@@ -3123,10 +3163,10 @@
           }
         });
       },
-      { threshold: 0.08, rootMargin: '-20px 0px -24px 0px' }
+      { threshold: 0.06, rootMargin: '-16px 0px -20px 0px' }
     );
 
-    nodes.forEach(function (el) {
+    allNodes.forEach(function (el) {
       io.observe(el);
     });
   }
