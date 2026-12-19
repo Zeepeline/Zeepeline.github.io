@@ -2284,13 +2284,336 @@
   }
 
   /* ========================================================================
+     COVER INTERACTIVE SHOWCASE (4 MATCHED-PAIR SLIDES + SUBTLE MOTION)
+     ======================================================================== */
+  function initCoverShowcase() {
+    var plate = $('#cover-plate');
+    var specimens = $('#cover-specimens');
+    var labelEl = $('#cover-plate-label');
+    var figA = $('#cover-fig-a');
+    var figB = $('#cover-fig-b');
+    var imgA = $('#cover-img-a');
+    var imgB = $('#cover-img-b');
+    var capA = $('#cover-cap-a');
+    var capB = $('#cover-cap-b');
+    var switcher = $('#cover-switcher');
+    if (!plate || !specimens || !imgA || !imgB || !switcher) return;
+
+    var slides = [
+      {
+        ratio: 'store',
+        href: '#project-dokfin',
+        a: {
+          src: 'assets/screenshots/dokfin/screen_01.webp',
+          w: 720,
+          h: 1280,
+          alt: 'Dokfin financial overview mobile interface',
+          code: 'FIG. 01',
+          text: 'Dokfin · Overview'
+        },
+        b: {
+          src: 'assets/screenshots/dokfin/screen_02.webp',
+          w: 720,
+          h: 1280,
+          alt: 'Dokfin multi-account bank balances & AI summary',
+          code: 'FIG. 02',
+          text: 'Dokfin · Multi-Bank'
+        }
+      },
+      {
+        ratio: 'store',
+        href: '#project-dokpos',
+        a: {
+          src: 'assets/screenshots/dokpos/screen_01.webp',
+          w: 720,
+          h: 1280,
+          alt: 'Dokfin POS product catalog & cashier register',
+          code: 'FIG. 01',
+          text: 'Dokpos · Cashier'
+        },
+        b: {
+          src: 'assets/screenshots/dokpos/screen_02.webp',
+          w: 720,
+          h: 1280,
+          alt: 'Dokfin POS daily sales dashboard & payment breakdown',
+          code: 'FIG. 02',
+          text: 'Dokpos · Sales'
+        }
+      },
+      {
+        ratio: 'store',
+        href: '#project-fiberstreamku',
+        a: {
+          src: 'assets/screenshots/fiberstreamku/screen_01.webp',
+          w: 720,
+          h: 1280,
+          alt: 'Fiberstreamku subscriber dashboard & live support',
+          code: 'FIG. 01',
+          text: 'Fiberstreamku · Home'
+        },
+        b: {
+          src: 'assets/screenshots/fiberstreamku/screen_02.webp',
+          w: 720,
+          h: 1280,
+          alt: 'Fiberstreamku Service ID status & Wi-Fi diagnostics',
+          code: 'FIG. 02',
+          text: 'Fiberstreamku · Wi-Fi'
+        }
+      },
+      {
+        ratio: 'raw',
+        href: '#project-pop-activity',
+        a: {
+          src: 'assets/screenshots/pop-activity-ios/01_tasks.png',
+          w: 1179,
+          h: 2564,
+          alt: 'Pop Activity Tracker native iOS tasks interface',
+          code: 'FIG. 01',
+          text: 'Pop iOS · Tasks'
+        },
+        b: {
+          src: 'assets/screenshots/pop-activity-ios/04_focus.png',
+          w: 1179,
+          h: 2564,
+          alt: 'Pop Activity Tracker Pomodoro focus & app shielding',
+          code: 'FIG. 02',
+          text: 'Pop iOS · Focus'
+        }
+      }
+    ];
+
+    /* Warm cache for zero-flash transitions */
+    setTimeout(function () {
+      slides.slice(1).forEach(function (s) {
+        var pa = new Image();
+        pa.src = s.a.src;
+        var pb = new Image();
+        pb.src = s.b.src;
+      });
+    }, 600);
+
+    var tabs = $$('.cover-tab', switcher);
+    var activeIdx = 0;
+    var timer = null;
+    var swapTimer = null;
+    var paused = false;
+    var DURATION = 5500;
+
+    function updateTabs(idx) {
+      tabs.forEach(function (t, i) {
+        var on = i === idx;
+        t.classList.remove('is-active');
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        if (on) {
+          /* Restart CSS progress bar cleanly */
+          void t.offsetWidth;
+          t.classList.add('is-active');
+        }
+      });
+      if (labelEl) {
+        labelEl.textContent = 'SELECTED WORK · ' + pad2(idx + 1) + ' / ' + pad2(slides.length);
+      }
+    }
+
+    function applySlide(idx, animate) {
+      var slide = slides[idx];
+      if (!slide) return;
+      activeIdx = idx;
+      updateTabs(idx);
+
+      function commitDom() {
+        plate.setAttribute('data-ratio', slide.ratio);
+        figA.setAttribute('href', slide.href);
+        figB.setAttribute('href', slide.href);
+        imgA.src = slide.a.src;
+        imgA.width = slide.a.w;
+        imgA.height = slide.a.h;
+        imgA.alt = slide.a.alt;
+        imgB.src = slide.b.src;
+        imgB.width = slide.b.w;
+        imgB.height = slide.b.h;
+        imgB.alt = slide.b.alt;
+        capA.innerHTML = '<span class="fig-code">' + esc(slide.a.code) + '</span> ' + esc(slide.a.text);
+        capB.innerHTML = '<span class="fig-code">' + esc(slide.b.code) + '</span> ' + esc(slide.b.text);
+      }
+
+      if (!animate || prefersReducedMotion()) {
+        commitDom();
+        return;
+      }
+
+      clearTimeout(swapTimer);
+      specimens.classList.remove('is-in');
+      specimens.classList.add('is-out');
+      swapTimer = setTimeout(function () {
+        commitDom();
+        specimens.classList.remove('is-out');
+        void specimens.offsetWidth;
+        specimens.classList.add('is-in');
+      }, 175);
+    }
+
+    function scheduleNext() {
+      clearTimeout(timer);
+      if (paused || prefersReducedMotion() || document.hidden) return;
+      timer = setTimeout(function () {
+        applySlide((activeIdx + 1) % slides.length, true);
+        scheduleNext();
+      }, DURATION);
+    }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var idx = parseInt(tab.getAttribute('data-cover-idx'), 10);
+        if (isNaN(idx) || idx === activeIdx) return;
+        applySlide(idx, true);
+        scheduleNext();
+      });
+    });
+
+    plate.addEventListener('mouseenter', function () {
+      paused = true;
+      plate.classList.add('is-paused');
+      clearTimeout(timer);
+    });
+
+    plate.addEventListener('mouseleave', function () {
+      paused = false;
+      plate.classList.remove('is-paused');
+      plate.style.setProperty('--px', '0px');
+      plate.style.setProperty('--py', '0px');
+      scheduleNext();
+    });
+
+    plate.addEventListener('focusin', function () {
+      paused = true;
+      plate.classList.add('is-paused');
+      clearTimeout(timer);
+    });
+
+    plate.addEventListener('focusout', function (e) {
+      if (plate.contains(e.relatedTarget)) return;
+      paused = false;
+      plate.classList.remove('is-paused');
+      scheduleNext();
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        clearTimeout(timer);
+      } else if (!paused) {
+        scheduleNext();
+      }
+    });
+
+    /* Subtle desktop pointer micro-parallax inside cobalt plate */
+    if (hasFinePointer() && !prefersReducedMotion()) {
+      var rafId = 0;
+      plate.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        var rect = plate.getBoundingClientRect();
+        var nx = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
+        var ny = ((e.clientY - rect.top) / rect.height - 0.5) * 10;
+        if (rafId) return;
+        rafId = requestAnimationFrame(function () {
+          rafId = 0;
+          plate.style.setProperty('--px', nx.toFixed(2) + 'px');
+          plate.style.setProperty('--py', ny.toFixed(2) + 'px');
+        });
+      });
+    }
+
+    scheduleNext();
+  }
+
+  /* ========================================================================
+     SCROLL PROGRESS HAIRLINE & FAIL-SAFE REVEAL CHOREOGRAPHY
+     ======================================================================== */
+  function initScrollMotion() {
+    var progressBar = $('#scroll-progress');
+    if (progressBar) {
+      var scrollRaf = 0;
+      function updateProgress() {
+        scrollRaf = 0;
+        var doc = document.documentElement;
+        var max = Math.max(1, doc.scrollHeight - window.innerHeight);
+        var pct = Math.min(1, Math.max(0, window.scrollY / max));
+        progressBar.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
+      }
+      window.addEventListener(
+        'scroll',
+        function () {
+          if (!scrollRaf) scrollRaf = requestAnimationFrame(updateProgress);
+        },
+        { passive: true }
+      );
+      updateProgress();
+    }
+
+    if (prefersReducedMotion() || typeof IntersectionObserver !== 'function') return;
+
+    var selectors = [
+      '.chapter-rule',
+      '.chapter-headline',
+      '.spread-flagship .spread-head',
+      '.spread-flagship .plate',
+      '.pair-col',
+      '.spread-horizontal',
+      '.eng-spread',
+      '.spread-pop .spread-head',
+      '.spread-pop .plate',
+      '.pair-builds > article',
+      '.spread-compact',
+      '.index-ledger',
+      '.games-spread > article',
+      '.about-block',
+      '.contact-finale'
+    ];
+
+    var targets = $$(selectors.join(', '));
+    var staggerGroups = $$('.campaign-grid-4, .pokedex-trio');
+    staggerGroups.forEach(function (group) {
+      $$('.shot-btn, .device-specimen', group).forEach(function (el, idx) {
+        el.style.setProperty('--stagger', String(idx));
+        targets.push(el);
+      });
+    });
+
+    document.documentElement.classList.add('reveal-ready');
+    var vh = window.innerHeight || 900;
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.05, rootMargin: '0px 0px -24px 0px' }
+    );
+
+    targets.forEach(function (el) {
+      el.classList.add('reveal-target');
+      var rect = el.getBoundingClientRect();
+      if (rect.top < vh * 0.96) {
+        el.classList.add('is-visible');
+      } else {
+        io.observe(el);
+      }
+    });
+  }
+
+  /* ========================================================================
      BOOTSTRAP
      ======================================================================== */
   initTheme();
+  initCoverShowcase();
   mountProduction();
   mountEngineering();
   mountBuilds();
   mountGames();
   initLightbox();
   initCopyEmail();
+  initScrollMotion();
 })();

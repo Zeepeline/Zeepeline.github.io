@@ -81,6 +81,7 @@
         <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme"><span class="theme-icon" aria-hidden="true">◐</span></button>
       </div>
     </div>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   </div>
 
   <main>
@@ -108,22 +109,45 @@
           </ul>
         </div>
 
-        <div class="cover-plate">
+        <div class="cover-plate" id="cover-plate" data-ratio="store">
           <span class="reg reg-tl" aria-hidden="true"></span>
           <span class="reg reg-tr" aria-hidden="true"></span>
           <span class="reg reg-bl" aria-hidden="true"></span>
           <span class="reg reg-br" aria-hidden="true"></span>
-          <span class="cover-plate-label">SELECTED WORK</span>
+          <span class="cover-plate-label" id="cover-plate-label">SELECTED WORK · 01 / 04</span>
 
-          <div class="cover-specimens">
-            <a class="cover-fig cover-fig-a" href="#project-dokfin">
-              <img class="campaign-sheet" src="assets/screenshots/dokfin/screen_01.webp" width="720" height="1280" fetchpriority="high" alt="Dokfin financial overview mobile interface">
-              <span class="cover-fig-cap"><span class="fig-code">FIG. 01</span> Dokfin · Production</span>
+          <div class="cover-specimens" id="cover-specimens">
+            <a class="cover-fig cover-fig-a" id="cover-fig-a" href="#project-dokfin">
+              <img class="cover-shot" id="cover-img-a" src="assets/screenshots/dokfin/screen_01.webp" width="720" height="1280" fetchpriority="high" alt="Dokfin financial overview mobile interface">
+              <span class="cover-fig-cap" id="cover-cap-a"><span class="fig-code">FIG. 01</span> Dokfin · Overview</span>
             </a>
-            <a class="cover-fig cover-fig-b" href="#project-pop-activity">
-              <img class="cover-raw-shot" src="assets/screenshots/pop-activity-ios/01_tasks.png" width="1179" height="2564" fetchpriority="high" alt="Pop Activity Tracker native iOS task screen">
-              <span class="cover-fig-cap"><span class="fig-code">FIG. 02</span> Pop · Native iOS</span>
+            <a class="cover-fig cover-fig-b" id="cover-fig-b" href="#project-dokfin">
+              <img class="cover-shot" id="cover-img-b" src="assets/screenshots/dokfin/screen_02.webp" width="720" height="1280" fetchpriority="high" alt="Dokfin multi-account bank balances &amp; AI summary">
+              <span class="cover-fig-cap" id="cover-cap-b"><span class="fig-code">FIG. 02</span> Dokfin · Multi-Bank</span>
             </a>
+          </div>
+
+          <div class="cover-switcher" id="cover-switcher" role="tablist" aria-label="Featured apps showcase">
+            <button type="button" class="cover-tab is-active" role="tab" aria-selected="true" data-cover-idx="0">
+              <span class="cover-tab-num">01</span>
+              <span class="cover-tab-name">Dokfin</span>
+              <span class="cover-tab-bar" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="cover-tab" role="tab" aria-selected="false" data-cover-idx="1">
+              <span class="cover-tab-num">02</span>
+              <span class="cover-tab-name">Dokpos</span>
+              <span class="cover-tab-bar" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="cover-tab" role="tab" aria-selected="false" data-cover-idx="2">
+              <span class="cover-tab-num">03</span>
+              <span class="cover-tab-name">Fiberstreamku</span>
+              <span class="cover-tab-bar" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="cover-tab" role="tab" aria-selected="false" data-cover-idx="3">
+              <span class="cover-tab-num">04</span>
+              <span class="cover-tab-name">Pop iOS</span>
+              <span class="cover-tab-bar" aria-hidden="true"></span>
+            </button>
           </div>
         </div>
 
