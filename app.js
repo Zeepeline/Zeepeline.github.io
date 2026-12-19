@@ -1002,7 +1002,19 @@
 
       if (detailEl) {
         detailEl.setAttribute('aria-labelledby', prefix + '-tab-' + active);
-        detailEl.innerHTML = renderTraceDetailContent(st);
+        if (prefersReducedMotion()) {
+          detailEl.innerHTML = renderTraceDetailContent(st);
+        } else {
+          clearTimeout(detailEl._swapTimer);
+          detailEl.classList.remove('is-text-in');
+          detailEl.classList.add('is-text-out');
+          detailEl._swapTimer = setTimeout(function () {
+            detailEl.innerHTML = renderTraceDetailContent(st);
+            detailEl.classList.remove('is-text-out');
+            void detailEl.offsetWidth;
+            detailEl.classList.add('is-text-in');
+          }, 110);
+        }
       }
 
       if (moveFocusToTab && tabs[active]) {
@@ -2926,28 +2938,99 @@
   }
 
   /* ========================================================================
-     SCROLL PROGRESS HAIRLINE
+     SCROLL PROGRESS HAIRLINE & BIDIRECTIONAL TEXT ENTRANCE / EXIT
      ======================================================================== */
+  function initTextMotion() {
+    if (prefersReducedMotion() || typeof IntersectionObserver !== 'function') return;
+
+    var selectors = [
+      '.cover-copy',
+      '.chapter-rule',
+      '.chapter-headline',
+      '.spread-head',
+      '.beat-item',
+      '.eng-copy',
+      '.compact-copy',
+      '.index-row',
+      '.chron-row',
+      '.stack-row',
+      '.contact-finale'
+    ];
+
+    var nodes = $$(selectors.join(', '));
+    if (!nodes.length) return;
+
+    /* Assign subtle micro-stagger to sibling list items */
+    $$('.beat-list, .chronology-list, .stack-ledger, .index-ledger').forEach(function (list) {
+      $$('.beat-item, .chron-row, .stack-row, .index-row', list).forEach(function (item, idx) {
+        item.style.setProperty('--text-stagger', String(Math.min(idx, 4)));
+      });
+    });
+
+    document.documentElement.classList.add('text-motion-ready');
+    var vh = window.innerHeight || 900;
+
+    nodes.forEach(function (el) {
+      el.classList.add('text-motion');
+      var rect = el.getBoundingClientRect();
+      if (rect.top < vh * 0.96 && rect.bottom > 0) {
+        el.classList.add('is-enter');
+      } else if (rect.bottom <= 0) {
+        el.classList.add('is-exit-up');
+      } else {
+        el.classList.add('is-exit-down');
+      }
+    });
+
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          var el = entry.target;
+          if (entry.isIntersecting) {
+            el.classList.remove('is-exit-up', 'is-exit-down');
+            el.classList.add('is-enter');
+          } else {
+            el.classList.remove('is-enter');
+            if (entry.boundingClientRect.top < 0) {
+              el.classList.remove('is-exit-down');
+              el.classList.add('is-exit-up');
+            } else {
+              el.classList.remove('is-exit-up');
+              el.classList.add('is-exit-down');
+            }
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '-20px 0px -24px 0px' }
+    );
+
+    nodes.forEach(function (el) {
+      io.observe(el);
+    });
+  }
+
   function initScrollMotion() {
     var progressBar = $('#scroll-progress');
-    if (!progressBar) return;
-
-    var scrollRaf = 0;
-    function updateProgress() {
-      scrollRaf = 0;
-      var doc = document.documentElement;
-      var max = Math.max(1, doc.scrollHeight - window.innerHeight);
-      var pct = Math.min(1, Math.max(0, window.scrollY / max));
-      progressBar.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
+    if (progressBar) {
+      var scrollRaf = 0;
+      function updateProgress() {
+        scrollRaf = 0;
+        var doc = document.documentElement;
+        var max = Math.max(1, doc.scrollHeight - window.innerHeight);
+        var pct = Math.min(1, Math.max(0, window.scrollY / max));
+        progressBar.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
+      }
+      window.addEventListener(
+        'scroll',
+        function () {
+          if (!scrollRaf) scrollRaf = requestAnimationFrame(updateProgress);
+        },
+        { passive: true }
+      );
+      updateProgress();
     }
-    window.addEventListener(
-      'scroll',
-      function () {
-        if (!scrollRaf) scrollRaf = requestAnimationFrame(updateProgress);
-      },
-      { passive: true }
-    );
-    updateProgress();
+
+    initTextMotion();
   }
 
   /* ========================================================================

@@ -979,6 +979,62 @@ html[data-theme="dark"] .theme-icon {
   animation: traceFlow 1.1s linear infinite;
 }
 
+/* Bidirectional scroll Entrance & Exit for editorial text blocks */
+html.text-motion-ready .text-motion {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--text-stagger, 0) * 45ms),
+    transform 580ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--text-stagger, 0) * 45ms);
+  will-change: opacity, transform;
+}
+
+html.text-motion-ready .text-motion.is-enter {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+html.text-motion-ready .text-motion.is-exit-up {
+  opacity: 0;
+  transform: translate3d(0, -18px, 0);
+  transition:
+    opacity 360ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 380ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html.text-motion-ready .text-motion.is-exit-down {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 360ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 380ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Interactive text exit & entrance on Engineering Trace stage swaps */
+.trace-detail {
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.trace-detail.is-text-out {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+}
+
+.trace-detail.is-text-in {
+  animation: traceTextIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes traceTextIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @keyframes traceFlow {
   from { stroke-dashoffset: 22; }
   to { stroke-dashoffset: 0; }
@@ -4128,6 +4184,14 @@ dialog.lightbox[open] {
   .cover-fig:hover .cover-shot {
     transform: none;
   }
+
+  html.text-motion-ready .text-motion,
+  html.text-motion-ready .text-motion.is-exit-up,
+  html.text-motion-ready .text-motion.is-exit-down {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -4157,6 +4221,14 @@ dialog.lightbox[open] {
   .square-specimen .shot-btn:hover .specimen-img,
   .cover-fig:hover .cover-shot {
     transform: none;
+  }
+
+  html.text-motion-ready .text-motion,
+  html.text-motion-ready .text-motion.is-exit-up,
+  html.text-motion-ready .text-motion.is-exit-down {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
 
@@ -4292,5 +4364,12 @@ dialog.lightbox[open] {
     font-size: 9pt;
     color: #444444;
     word-break: break-all;
+  }
+
+  html.text-motion-ready .text-motion,
+  html.text-motion-ready .text-motion.is-exit-up,
+  html.text-motion-ready .text-motion.is-exit-down {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
