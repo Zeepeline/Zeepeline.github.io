@@ -2289,15 +2289,13 @@
   function initCoverShowcase() {
     var plate = $('#cover-plate');
     var specimens = $('#cover-specimens');
-    var labelEl = $('#cover-plate-label');
     var figA = $('#cover-fig-a');
     var figB = $('#cover-fig-b');
     var imgA = $('#cover-img-a');
     var imgB = $('#cover-img-b');
     var capA = $('#cover-cap-a');
     var capB = $('#cover-cap-b');
-    var switcher = $('#cover-switcher');
-    if (!plate || !specimens || !imgA || !imgB || !switcher) return;
+    if (!plate || !specimens || !imgA || !imgB) return;
 
     var slides = [
       {
@@ -2392,34 +2390,16 @@
       });
     }, 600);
 
-    var tabs = $$('.cover-tab', switcher);
     var activeIdx = 0;
     var timer = null;
     var swapTimer = null;
     var paused = false;
-    var DURATION = 5500;
-
-    function updateTabs(idx) {
-      tabs.forEach(function (t, i) {
-        var on = i === idx;
-        t.classList.remove('is-active');
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-        if (on) {
-          /* Restart CSS progress bar cleanly */
-          void t.offsetWidth;
-          t.classList.add('is-active');
-        }
-      });
-      if (labelEl) {
-        labelEl.textContent = 'SELECTED WORK · ' + pad2(idx + 1) + ' / ' + pad2(slides.length);
-      }
-    }
+    var DURATION = 5000;
 
     function applySlide(idx, animate) {
       var slide = slides[idx];
       if (!slide) return;
       activeIdx = idx;
-      updateTabs(idx);
 
       function commitDom() {
         plate.setAttribute('data-ratio', slide.ratio);
@@ -2462,24 +2442,13 @@
       }, DURATION);
     }
 
-    tabs.forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        var idx = parseInt(tab.getAttribute('data-cover-idx'), 10);
-        if (isNaN(idx) || idx === activeIdx) return;
-        applySlide(idx, true);
-        scheduleNext();
-      });
-    });
-
     plate.addEventListener('mouseenter', function () {
       paused = true;
-      plate.classList.add('is-paused');
       clearTimeout(timer);
     });
 
     plate.addEventListener('mouseleave', function () {
       paused = false;
-      plate.classList.remove('is-paused');
       plate.style.setProperty('--px', '0px');
       plate.style.setProperty('--py', '0px');
       scheduleNext();
@@ -2487,14 +2456,12 @@
 
     plate.addEventListener('focusin', function () {
       paused = true;
-      plate.classList.add('is-paused');
       clearTimeout(timer);
     });
 
     plate.addEventListener('focusout', function (e) {
       if (plate.contains(e.relatedTarget)) return;
       paused = false;
-      plate.classList.remove('is-paused');
       scheduleNext();
     });
 

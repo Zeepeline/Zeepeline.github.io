@@ -707,8 +707,8 @@ html[data-theme="dark"] .theme-icon {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 26px 28px 20px;
+  justify-content: center;
+  padding: 28px;
   min-height: 100%;
   background: var(--cobalt-plate);
   color: var(--plate-fg);
@@ -2851,9 +2851,22 @@ img.square-specimen {
 
 .game-frame {
   position: relative;
-  border: 1px solid var(--ink);
+  border: var(--device-border);
+  border-radius: var(--device-radius);
   background: #141513;
+  box-shadow: var(--device-shadow);
   overflow: hidden;
+  transition: transform 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+
+.game-frame:hover {
+  transform: translateY(-2px);
+}
+
+.game-frame .shot-btn {
+  display: block;
+  width: 100%;
+  line-height: 0;
 }
 
 .game-img {
