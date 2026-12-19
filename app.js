@@ -193,7 +193,7 @@
     } else if (shot.kind === 'device-raw') {
       if (shot.tall) {
         label = 'Full scroll capture';
-      } else if (projectId === 'pop-activity') {
+      } else if (projectId === 'pop-activity' || projectId === 'strava-clone') {
         label = 'Raw iOS capture';
       } else {
         label = 'Raw Android capture';
@@ -241,6 +241,13 @@
         screenshots: DATA.builds.pop.screenshots,
         extUrl: DATA.builds.pop.repo,
         extLabel: 'GitHub ↗'
+      },
+      {
+        id: DATA.builds.strava.id,
+        title: DATA.builds.strava.title,
+        screenshots: DATA.builds.strava.screenshots,
+        extUrl: null,
+        extLabel: ''
       },
       {
         id: DATA.builds.pokedex.id,
@@ -1611,56 +1618,6 @@
     }
   }
 
-  function buildStravaDiagramSvg() {
-    return (
-      '<svg class="strava-svg" viewBox="0 0 560 250" width="560" height="250" role="img" ' +
-      'aria-label="Conceptual native iOS TCA and MapKit route architecture diagram for Strava Clone">' +
-      '<defs>' +
-      '<marker id="strava-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">' +
-      '<path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--accent, #2446CA)" />' +
-      '</marker>' +
-      '</defs>' +
-      '<rect x="1" y="1" width="558" height="248" rx="8" fill="none" stroke="var(--border, #D0CFC7)" stroke-dasharray="3 3" />' +
-      '<text x="20" y="25" font-family="ui-monospace, Consolas, monospace" font-size="9.5" letter-spacing="0.08em" fill="var(--ink-3, #6B6A65)">FIG. 23 / CONCEPTUAL NATIVE iOS ARCHITECTURE</text>' +
-      '<text x="540" y="25" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="9.5" fill="var(--accent, #2446CA)">SWIFTUI · TCA · MAPKIT</text>' +
-      '<line x1="20" y1="36" x2="540" y2="36" stroke="var(--border, #D0CFC7)" stroke-width="1" />' +
-      /* Left panel: MapKit Route & Simulated Telemetry card */
-      '<g transform="translate(20, 50)">' +
-      '<rect width="236" height="178" rx="8" fill="var(--surface, #FBFAF6)" stroke="var(--border-strong, #ADABA2)" stroke-width="1.2" />' +
-      '<text x="14" y="20" font-family="ui-monospace, Consolas, monospace" font-size="9" letter-spacing="0.06em" fill="var(--ink-3, #6B6A65)">MAPKIT MKDIRECTIONS · ROUTE</text>' +
-      /* Subtle map grid */
-      '<path d="M 14 30 H 222 M 14 58 H 222 M 14 86 H 222 M 14 114 H 222 M 66 30 V 126 M 118 30 V 126 M 170 30 V 126" stroke="var(--border, #D0CFC7)" stroke-width="0.7" opacity="0.55" />' +
-      /* Route polyline */
-      '<path d="M 28 110 C 56 106, 62 72, 92 70 C 122 68, 128 92, 156 76 C 178 63, 186 44, 210 46" fill="none" stroke="var(--vermilion, #C94224)" stroke-width="2.6" stroke-linecap="round" />' +
-      '<circle cx="28" cy="110" r="4" fill="var(--ink, #191A17)" />' +
-      '<circle cx="210" cy="46" r="4.5" fill="var(--vermilion, #C94224)" stroke="var(--surface, #FBFAF6)" stroke-width="1.5" />' +
-      /* Simulated telemetry strip */
-      '<line x1="14" y1="132" x2="222" y2="132" stroke="var(--border, #D0CFC7)" stroke-width="1" />' +
-      '<text x="14" y="149" font-family="ui-monospace, Consolas, monospace" font-size="8.5" fill="var(--ink-3, #6B6A65)">DIST</text>' +
-      '<text x="14" y="164" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--ink, #191A17)">5.2 km</text>' +
-      '<text x="86" y="149" font-family="ui-monospace, Consolas, monospace" font-size="8.5" fill="var(--ink-3, #6B6A65)">PACE</text>' +
-      '<text x="86" y="164" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--ink, #191A17)">5:12 /km</text>' +
-      '<text x="164" y="149" font-family="ui-monospace, Consolas, monospace" font-size="8.5" fill="var(--ink-3, #6B6A65)">STATE</text>' +
-      '<text x="164" y="164" font-family="ui-monospace, Consolas, monospace" font-size="10" font-weight="600" fill="var(--accent, #2446CA)">SIMULATED</text>' +
-      '</g>' +
-      /* Right panel: TCA Unidirectional Architecture */
-      '<g transform="translate(274, 50)">' +
-      '<rect width="266" height="48" rx="7" fill="var(--surface, #FBFAF6)" stroke="var(--accent, #2446CA)" stroke-width="1.4" />' +
-      '<text x="14" y="19" font-family="ui-monospace, Consolas, monospace" font-size="9" font-weight="600" fill="var(--accent, #2446CA)">01 · FEATURES (TCA REDUCERS)</text>' +
-      '<text x="14" y="36" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--ink-2, #595B54)">Feed · Maps · Record · Groups · Profile</text>' +
-      '<path d="M 133 48 V 64" fill="none" stroke="var(--accent, #2446CA)" stroke-width="1.4" marker-end="url(#strava-arrow)" />' +
-      '<rect y="65" width="266" height="48" rx="7" fill="var(--surface, #FBFAF6)" stroke="var(--border-strong, #ADABA2)" stroke-width="1.2" />' +
-      '<text x="14" y="84" font-family="ui-monospace, Consolas, monospace" font-size="9" font-weight="600" fill="var(--ink, #191A17)">02 · DOMAIN &amp; SERVICES</text>' +
-      '<text x="14" y="101" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--ink-2, #595B54)">CoreLocation · MKDirections · Athlete AI</text>' +
-      '<path d="M 133 113 V 129" fill="none" stroke="var(--accent, #2446CA)" stroke-width="1.4" marker-end="url(#strava-arrow)" />' +
-      '<rect y="130" width="266" height="48" rx="7" fill="var(--surface, #FBFAF6)" stroke="var(--border-strong, #ADABA2)" stroke-width="1.2" />' +
-      '<text x="14" y="149" font-family="ui-monospace, Consolas, monospace" font-size="9" font-weight="600" fill="var(--ink, #191A17)">03 · DATA &amp; AUTH CLIENTS</text>' +
-      '<text x="14" y="166" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--ink-2, #595B54)">Strava REST · GraphQL · AuthServices</text>' +
-      '</g>' +
-      '</svg>'
-    );
-  }
-
   function mountBuilds() {
     var root = $('#mount-builds');
     if (!root) return;
@@ -1939,9 +1896,9 @@
       '</div>';
 
     var stravaHtml = strava
-      ? '<article class="spread-horizontal" id="project-strava-clone">' +
-        '<div class="spread-copy">' +
+      ? '<article class="spread-flagship" id="project-strava-clone">' +
         '<div class="spread-head">' +
+        '<div class="spread-intro">' +
         '<h3 class="spread-title">' +
         esc(strava.title) +
         '</h3>' +
@@ -1949,18 +1906,67 @@
         esc(strava.subtitle) +
         '</p>' +
         '</div>' +
+        '</div>' +
         renderBeats(strava.beats) +
         '<div class="proof-row">' +
         '<span class="proof-note">' +
         esc(strava.note) +
         '</span>' +
         '</div>' +
+        '<div class="plate plate-terracotta" data-reel-plate="strava-clone">' +
+        '<div class="campaign-grid-4" data-reel-grid="strava-clone">' +
+        strava.screenshots
+          .map(function (shot, idx) {
+            return (
+              '<button type="button" class="device-specimen shot-btn" data-lb-project="' +
+              esc(strava.id) +
+              '" data-lb-index="' +
+              idx +
+              '" aria-label="Inspect Strava Clone — ' +
+              esc(shot.caption) +
+              '">' +
+              '<img class="specimen-img" src="' +
+              esc(shot.src) +
+              '" alt="' +
+              esc(strava.title + ' — ' + shot.caption) +
+              '" width="' +
+              shot.width +
+              '" height="' +
+              shot.height +
+              '" loading="lazy" decoding="async" />' +
+              '<span class="shot-caption">' +
+              esc(shot.caption) +
+              '</span>' +
+              '</button>'
+            );
+          })
+          .join('') +
         '</div>' +
-        '<div class="diagram-plate">' +
-        buildStravaDiagramSvg() +
+        (strava.video
+          ? '<div class="plate-reel-stage" data-reel-stage="strava-clone" hidden>' +
+            '<div class="reel-video-wrap">' +
+            '<video class="reel-video is-ios-reel auto-video" loop muted playsinline preload="none" poster="' +
+            esc(strava.video.poster) +
+            '">' +
+            '<source src="' +
+            esc(strava.video.src) +
+            '" type="video/mp4" />' +
+            '</video>' +
+            '</div>' +
+            '<div class="reel-controls">' +
+            '<button type="button" class="gif-toggle" data-video-btn aria-pressed="false">&#9654; Play</button>' +
+            '<span class="reel-caption">Strava Clone — ' +
+            esc(strava.video.label) +
+            '</span>' +
+            '</div>' +
+            '</div>'
+          : '') +
         '<div class="figure-bar">' +
-        '<span class="figure-num">FIG. 23</span>' +
-        '<span>Conceptual TCA &amp; MapKit architecture diagram</span>' +
+        '<span class="figure-num">FIG. 23—26</span>' +
+        '<span class="figure-meta-text" data-reel-meta="strava-clone">iOS 18.2 Simulator captures · 1179×2556</span>' +
+        (strava.video
+          ? '<button type="button" class="reel-toggle" data-reel-toggle="strava-clone" aria-pressed="false" style="margin-left:auto">&#9654; Screen tour</button>'
+          : '') +
         '</div>' +
         '</div>' +
         '</article>'
@@ -1975,6 +1981,42 @@
       '</div>' +
       absensiHtml +
       indexHtml;
+
+    /* Wire Strava Clone inline screen tour toggle */
+    var stravaPlate = root.querySelector('[data-reel-plate="strava-clone"]');
+    if (stravaPlate) {
+      var stravaToggle = stravaPlate.querySelector('[data-reel-toggle="strava-clone"]');
+      var stravaStage = stravaPlate.querySelector('[data-reel-stage="strava-clone"]');
+      var stravaGrid = stravaPlate.querySelector('[data-reel-grid="strava-clone"]');
+      var stravaMeta = stravaPlate.querySelector('[data-reel-meta="strava-clone"]');
+      var stravaVid = stravaStage ? stravaStage.querySelector('video') : null;
+      var stravaPlayBtn = stravaStage ? stravaStage.querySelector('[data-video-btn]') : null;
+      if (stravaVid) {
+        VideoManager.bindVideoControls(stravaVid, stravaPlayBtn);
+        VideoManager.observeVideo(stravaVid);
+      }
+      if (stravaToggle && stravaStage && stravaGrid) {
+        stravaToggle.addEventListener('click', function () {
+          var opening = stravaStage.hidden;
+          stravaStage.hidden = !opening;
+          stravaGrid.hidden = opening;
+          if (stravaMeta) stravaMeta.hidden = opening;
+          stravaToggle.setAttribute('aria-pressed', String(opening));
+          stravaToggle.innerHTML = opening ? '&#10005; Screens' : '&#9654; Screen tour';
+          if (stravaVid) {
+            if (opening) {
+              stravaVid.removeAttribute('data-user-paused');
+              stravaVid.currentTime = 0;
+              if (!prefersReducedMotion()) {
+                stravaVid.play().catch(function () {});
+              }
+            } else {
+              stravaVid.pause();
+            }
+          }
+        });
+      }
+    }
 
     /* Wire Pokédex detail scroll video & synced Play/Pause control */
     var pokedexVideo = $('#pokedex-video', root);

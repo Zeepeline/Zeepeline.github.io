@@ -374,11 +374,46 @@
         subtitle:
           'Native iOS fitness & running app built with SwiftUI and The Composable Architecture (TCA) across cleanly separated Data, Domain, and Features layers.',
         beats: [
-          'Interactive Apple Maps route builder using MapKit MKDirections and current-location retrieval via CoreLocation.',
-          'Social activity feed, community running groups, medals, gear tracking, and a simulated workout recorder with pace, splits, and auto-pause.',
-          'AuthenticationServices Google sign-in, Combine state pipelines, Strava REST & GraphQL client layers, and an AI athlete summary service.'
+          'Interactive Apple Maps satellite route explorer & route builder using MapKit MKDirections and CoreLocation.',
+          'Activity recording interface with elapsed timer, distance, pace, splits, and simulated progress / auto-pause.',
+          'Community running groups & events, weekly progress chart, AuthenticationServices Google auth, and Strava REST + GraphQL client layers.'
         ],
-        note: 'Native iOS · SwiftUI · TCA · MapKit · CoreLocation · GraphQL (local repository)'
+        note: 'Native iOS · SwiftUI · TCA · MapKit · CoreLocation · GraphQL (local repository)',
+        video: {
+          src: 'assets/videos/strava_ios_reel.mp4',
+          poster: 'assets/screenshots/strava-clone/02_maps.webp',
+          label: '4-screen iOS interface tour'
+        },
+        screenshots: [
+          {
+            src: 'assets/screenshots/strava-clone/02_maps.webp',
+            caption: 'Satellite MapKit route explorer with 5K loop & elevation details',
+            kind: 'device-raw',
+            width: 1179,
+            height: 2556
+          },
+          {
+            src: 'assets/screenshots/strava-clone/03_record.webp',
+            caption: 'Activity recorder with elapsed timer, distance & pace telemetry',
+            kind: 'device-raw',
+            width: 1179,
+            height: 2556
+          },
+          {
+            src: 'assets/screenshots/strava-clone/04_groups.webp',
+            caption: 'Nearby community running events & recurring group schedules',
+            kind: 'device-raw',
+            width: 1179,
+            height: 2556
+          },
+          {
+            src: 'assets/screenshots/strava-clone/05_profile.webp',
+            caption: 'Athlete profile with weekly metrics & 12-week progress chart',
+            kind: 'device-raw',
+            width: 1179,
+            height: 2556
+          }
+        ]
       },
 
       pokedex: {
