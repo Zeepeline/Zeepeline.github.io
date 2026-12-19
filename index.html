@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Herlambang Kurniawan — Mobile Developer (Flutter • Native iOS • Cross-Platform)</title>
+  <meta name="description" content="Herlambang Kurniawan — Mobile Developer specialising in Flutter, Native iOS (SwiftUI) and cross-platform engineering. 3+ years shipping production Flutter at GMEDIA: 30+ module monorepo, self-hosted OTA code push, 230+ tests. Open to remote roles." />
+  <meta name="author" content="Herlambang Kurniawan" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0B1120" media="(prefers-color-scheme: dark)" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Herlambang Kurniawan — Mobile Developer" />
+  <meta property="og:description" content="Flutter • Native iOS (SwiftUI) • Cross-Platform Engineering. Open to Remote Roles (APAC / Worldwide / Indonesia)." />
+  <meta property="og:url" content="https://zeepeline.github.io/" />
+
+  <!-- Apply a saved theme before first paint (default = light). app.js owns toggling. -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme') || localStorage.getItem('portfolio-theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="./styles.css" />
+
+  <script src="./data/projects.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <!-- ============ SVG ICON SPRITE ============ -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.23 8.23 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></symbol>
+    <symbol id="i-flutter" viewBox="0 0 24 24"><path fill="currentColor" d="M14.31 2 4.5 11.81l3.04 3.04L20.38 2h-6.07zm-.01 9.12-5.27 5.27 3.04 3.04L15.1 22h6.07l-5.33-5.33 5.32-5.55H14.3z"/></symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.37 12.6c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.38.82 1.4-.03 2.29-1.27 3.14-2.52.99-1.45 1.4-2.85 1.42-2.92-.03-.01-2.72-1.04-2.73-4.15zM13.79 4.97c.72-.87 1.2-2.07 1.07-3.27-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 1.99-1.09 3.17 1.15.09 2.32-.58 3.04-1.45z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7l10-5zM2 12l10 5 10-5M2 17l10 5 10-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09zM12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2zM9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 12v5c3 2 9 2 12 0v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6M8 13h8M8 17h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header" id="site-header">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="Herlambang Kurniawan — back to top">
+        <span class="brand-mark" aria-hidden="true">HK</span>
+        <span class="brand-text">
+          <span class="brand-name">Herlambang Kurniawan</span>
+          <span class="brand-role">Mobile Developer</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <ul>
+          <li><a href="#screenshots">Screenshots</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#education">Education</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="theme-toggle" class="icon-btn theme-toggle" aria-label="Toggle dark mode" title="Toggle light / dark theme">
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        </button>
+        <a class="btn btn-primary btn-nav" href="./cv/CV_Herlambang_Kurniawan_Mobile_Developer_EN.pdf" target="_blank" rel="noopener" download>
+          <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+          <span>Résumé</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="availability-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Open to Remote Roles (APAC / Worldwide / Indonesia)
+          </p>
+
+          <h1 id="hero-title" class="hero-title">
+            Herlambang<br class="br-desktop" /> Kurniawan
+          </h1>
+
+          <p class="hero-role">
+            <span class="hero-role-main">Mobile Developer</span>
+            <span class="hero-role-sep" aria-hidden="true">—</span>
+            <span class="hero-role-stack">Flutter <i aria-hidden="true">•</i> Native iOS (SwiftUI) <i aria-hidden="true">•</i> Cross-Platform Engineering</span>
+          </p>
+
+          <p class="hero-lede">
+            I ship and maintain production mobile apps used by real customers. At <strong>GMEDIA</strong> and beyond,
+            I&rsquo;ve built and shipped <strong>Dokfin</strong>, <strong>Dokfin POS (Dokpos)</strong>,
+            <strong>Fiberstreamku</strong>, and <strong>Difabike</strong> — spanning 30+ Flutter feature modules,
+            self-hosted OTA binary patching, Clean Architecture + BLoC, and 230+ automated tests.
+          </p>
+
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="./cv/CV_Herlambang_Kurniawan_Mobile_Developer_EN.pdf" target="_blank" rel="noopener" download>
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              Download CV <span class="btn-lang">EN</span>
+            </a>
+            <a class="btn btn-secondary btn-lg" href="./cv/CV_Herlambang_Kurniawan_Mobile_Developer_ID.pdf" target="_blank" rel="noopener" download>
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              CV <span class="btn-lang">ID</span>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="#projects">
+              View work
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+            </a>
+          </div>
+
+          <ul class="hero-meta" aria-label="Quick contact">
+            <li>
+              <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+              Central Java, Indonesia <span class="muted">· UTC+7</span>
+            </li>
+            <li>
+              <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
+              <a href="mailto:herlambangkurniawan321@gmail.com">herlambangkurniawan321@gmail.com</a>
+            </li>
+            <li>
+              <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+              <a href="https://github.com/Zeepeline" target="_blank" rel="noopener">github.com/Zeepeline</a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Spec sheet card -->
+        <aside class="hero-card" aria-label="Engineering profile summary">
+          <div class="hero-card-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="hero-card-file">engineer.yaml</span>
+            <span class="hero-card-status"><span class="pulse-dot sm" aria-hidden="true"></span>available</span>
+          </div>
+          <dl class="spec">
+            <div><dt>name</dt><dd>Herlambang Kurniawan</dd></div>
+            <div><dt>role</dt><dd>Mobile Developer (Flutter)</dd></div>
+            <div><dt>company</dt><dd>GMEDIA <span class="spec-dim">· Dec 2023 → present</span></dd></div>
+            <div><dt>shipped</dt><dd><span class="spec-str">Dokfin</span>, <span class="spec-str">Dokfin POS</span>, <span class="spec-str">Fiberstreamku</span>, <span class="spec-str">Difabike</span></dd></div>
+            <div><dt>platforms</dt><dd><span class="spec-str">Android</span>, <span class="spec-str">iOS</span>, <span class="spec-str">macOS</span>, <span class="spec-str">Windows</span></dd></div>
+            <div><dt>native</dt><dd><span class="spec-str">SwiftUI</span>, <span class="spec-str">WidgetKit</span></dd></div>
+            <div><dt>architecture</dt><dd>Clean Architecture + BLoC</dd></div>
+            <div><dt>tooling</dt><dd>Melos · GoRouter · GetIt</dd></div>
+            <div><dt>delivery</dt><dd>Self-hosted OTA code push</dd></div>
+            <div><dt>observability</dt><dd>Sentry · PostHog · Amplitude</dd></div>
+            <div><dt>base</dt><dd>Central Java, ID <span class="spec-dim"># remote-ready</span></dd></div>
+          </dl>
+        </aside>
+      </div>
+
+      <!-- Metrics strip -->
+      <div class="container">
+        <ul class="metrics" aria-label="Key metrics">
+          <li class="metric">
+            <span class="metric-value">3+ <small>Years</small></span>
+            <span class="metric-label">Production Flutter @ GMEDIA</span>
+          </li>
+          <li class="metric">
+            <span class="metric-value">4 <small>Shipped Apps</small></span>
+            <span class="metric-label">Dokfin, Dokpos, Fiberstreamku, Difabike</span>
+          </li>
+          <li class="metric">
+            <span class="metric-value">30+ <small>Modules</small></span>
+            <span class="metric-label">Multi-Platform Flutter Monorepo</span>
+          </li>
+          <li class="metric">
+            <span class="metric-value">230+ <small>Tests</small></span>
+            <span class="metric-label">Unit, BLoC &amp; Widget Suites</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ CAPABILITIES ============ -->
+    <section class="section section-tight" id="capabilities" aria-labelledby="cap-title">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow"><span class="eyebrow-num">01</span> Capabilities</p>
+          <h2 id="cap-title" class="section-title">What I bring to a mobile team</h2>
+        </header>
+
+        <div class="cap-grid">
+          <article class="cap-card">
+            <span class="cap-icon cap-icon-sky" aria-hidden="true"><svg class="icon"><use href="#i-flutter"/></svg></span>
+            <h3>Flutter at scale</h3>
+            <p>Multi-platform delivery from one codebase, organised as a Melos monorepo with clear feature-module boundaries.</p>
+            <ul class="chip-list"><li>Flutter</li><li>Dart</li><li>Melos</li><li>GoRouter</li><li>GetIt</li></ul>
+          </article>
+          <article class="cap-card">
+            <span class="cap-icon cap-icon-ink" aria-hidden="true"><svg class="icon"><use href="#i-apple"/></svg></span>
+            <h3>Native iOS</h3>
+            <p>SwiftUI apps and home-screen widgets with WidgetKit, plus game-style experiences with Flame.</p>
+            <ul class="chip-list"><li>Swift</li><li>SwiftUI</li><li>WidgetKit</li><li>Flame</li></ul>
+          </article>
+          <article class="cap-card">
+            <span class="cap-icon cap-icon-amber" aria-hidden="true"><svg class="icon"><use href="#i-rocket"/></svg></span>
+            <h3>Release engineering</h3>
+            <p>Self-hosted OTA code push: pure-Dart bsdiff/bspatch, RSA-2048 / SHA-256 signed patches and a Kotlin loader.</p>
+            <ul class="chip-list"><li>OTA</li><li>bsdiff</li><li>RSA-2048</li><li>Kotlin</li></ul>
+          </article>
+          <article class="cap-card">
+            <span class="cap-icon cap-icon-emerald" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <h3>Quality &amp; observability</h3>
+            <p>Clean Architecture + BLoC, 230+ unit/BLoC/widget tests and production telemetry wired end-to-end.</p>
+            <ul class="chip-list"><li>BLoC</li><li>Testing</li><li>Sentry</li><li>PostHog</li><li>Amplitude</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCREENSHOT SHOWCASE ============ -->
+    <section class="section section-alt" id="screenshots" aria-labelledby="shots-title">
+      <div class="container">
+        <header class="section-head section-head-split">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-num">02</span> App Screenshots Showcase</p>
+            <h2 id="shots-title" class="section-title">Real screens from shipped &amp; personal apps</h2>
+            <p class="section-sub">Captured from the actual builds — Flutter, SwiftUI and web. Select any screen to open it full-size.</p>
+          </div>
+          <p class="section-hint">
+            <svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg>
+            Click to enlarge · <kbd>←</kbd> <kbd>→</kbd> to browse
+          </p>
+        </header>
+
+        <div id="screenshot-gallery-grid" class="gallery-grid" aria-live="polite">
+          <div class="grid-placeholder" aria-hidden="true">
+            <span class="skeleton skeleton-portrait"></span>
+            <span class="skeleton skeleton-portrait"></span>
+            <span class="skeleton skeleton-landscape"></span>
+            <span class="skeleton skeleton-portrait"></span>
+          </div>
+        </div>
+        <noscript><p class="noscript-note">Enable JavaScript to view the screenshot gallery.</p></noscript>
+      </div>
+    </section>
+
+    <!-- ============ PROJECTS ============ -->
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <div class="container">
+        <header class="section-head section-head-split">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-num">03</span> Selected Work</p>
+            <h2 id="projects-title" class="section-title">Projects &amp; case studies</h2>
+            <p class="section-sub">Production work and independent builds — architecture, outcomes and the stack behind each one.</p>
+          </div>
+        </header>
+
+        <div id="filter-bar" class="filter-bar" role="toolbar" aria-label="Filter projects">
+          <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter-btn" data-filter="flutter" aria-pressed="false">Flutter</button>
+          <button type="button" class="filter-btn" data-filter="ios" aria-pressed="false">iOS / SwiftUI</button>
+          <button type="button" class="filter-btn" data-filter="production" aria-pressed="false">Production</button>
+          <button type="button" class="filter-btn" data-filter="other" aria-pressed="false">Other</button>
+        </div>
+
+        <div id="projects-grid" class="projects-grid" aria-live="polite">
+          <div class="grid-placeholder" aria-hidden="true">
+            <span class="skeleton skeleton-card"></span>
+            <span class="skeleton skeleton-card"></span>
+          </div>
+        </div>
+        <noscript><p class="noscript-note">Enable JavaScript to view project case studies — or browse them on <a href="https://github.com/Zeepeline">GitHub</a>.</p></noscript>
+      </div>
+    </section>
+
+    <!-- ============ EXPERIENCE ============ -->
+    <section class="section section-alt" id="experience" aria-labelledby="exp-title">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow"><span class="eyebrow-num">04</span> Experience</p>
+          <h2 id="exp-title" class="section-title">Where I&rsquo;ve shipped</h2>
+        </header>
+
+        <ol class="timeline">
+          <li class="timeline-item is-current">
+            <span class="timeline-node" aria-hidden="true"></span>
+            <article class="timeline-card">
+              <header class="timeline-head">
+                <div>
+                  <h3 class="timeline-role">Mobile Developer (Flutter)</h3>
+                  <p class="timeline-org">GMEDIA <span class="muted">(PT Media Sarana Data)</span></p>
+                </div>
+                <p class="timeline-date"><span class="pulse-dot sm" aria-hidden="true"></span>Dec 2023 – Present</p>
+              </header>
+              <ul class="timeline-points">
+                <li>Built and shipped core production Flutter apps on Google Play &amp; App Store: <strong>Dokfin</strong> (30+ module SME finance monorepo across Android/iOS/macOS/Windows), <strong>Dokfin POS (Dokpos)</strong> (cashier &amp; Bluetooth ESC/POS thermal printing), <strong>Fiberstreamku</strong> (ISP customer billing, WiFi diagnostics &amp; support chat), and <strong>Difabike</strong> (inclusive mobility app).</li>
+                <li>Built a <strong>self-hosted OTA Code Push</strong> system: pure-Dart bsdiff/bspatch patching, RSA-2048 / SHA-256 signature verification and a native Kotlin loader.</li>
+                <li>Migrated the codebase to <strong>Clean Architecture + BLoC</strong> with GoRouter navigation and GetIt dependency injection across shared cross-app submodules.</li>
+                <li>Wrote and maintain a <strong>230+ test</strong> suite (unit, BLoC &amp; widget) and production observability with PostHog, Sentry and Amplitude.</li>
+              </ul>
+              <ul class="chip-list">
+                <li>Flutter</li><li>Melos</li><li>BLoC</li><li>GoRouter</li><li>GetIt</li><li>Kotlin</li><li>Sentry</li><li>PostHog</li><li>Amplitude</li>
+              </ul>
+            </article>
+          </li>
+          <li class="timeline-item">
+            <span class="timeline-node" aria-hidden="true"></span>
+            <article class="timeline-card">
+              <header class="timeline-head">
+                <div>
+                  <h3 class="timeline-role">Mobile Developer Intern (Flutter)</h3>
+                  <p class="timeline-org">GMEDIA <span class="muted">(PT Media Sarana Data)</span></p>
+                </div>
+                <p class="timeline-date">2023</p>
+              </header>
+              <ul class="timeline-points">
+                <li>Built modular Flutter UI and integrated REST APIs across product features.</li>
+                <li>Took part in GitLab merge-request code reviews within the mobile team.</li>
+                <li>Converted to a <strong>full-time Mobile Developer</strong> role in December 2023.</li>
+              </ul>
+              <ul class="chip-list"><li>Flutter</li><li>REST API</li><li>GitLab</li></ul>
+            </article>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ EDUCATION ============ -->
+    <section class="section" id="education" aria-labelledby="edu-title">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow"><span class="eyebrow-num">05</span> Education &amp; Research</p>
+          <h2 id="edu-title" class="section-title">Academic foundation</h2>
+        </header>
+
+        <div class="edu-grid">
+          <article class="edu-card">
+            <span class="cap-icon cap-icon-sky" aria-hidden="true"><svg class="icon"><use href="#i-cap"/></svg></span>
+            <div>
+              <h3>Universitas Teknologi Yogyakarta (UTY)</h3>
+              <p class="edu-degree">Bachelor of Informatics <span class="muted">(S-1 Informatika)</span></p>
+              <p class="muted">Faculty of Science &amp; Technology</p>
+            </div>
+          </article>
+          <article class="edu-card">
+            <span class="cap-icon cap-icon-emerald" aria-hidden="true"><svg class="icon"><use href="#i-doc"/></svg></span>
+            <div>
+              <h3>Research publications</h3>
+              <p>Co-authored publications applying <strong>Flutter</strong> with <strong>Computer Vision / Machine Learning</strong> — image classification with VGG-19 and object detection with YOLOv5.</p>
+              <ul class="chip-list"><li>Flutter</li><li>VGG-19</li><li>YOLOv5</li><li>Computer Vision</li></ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section class="section section-contact" id="contact" aria-labelledby="contact-title">
+      <div class="container">
+        <div class="contact-card">
+          <div class="contact-copy">
+            <p class="eyebrow eyebrow-light"><span class="eyebrow-num">06</span> Contact</p>
+            <h2 id="contact-title" class="contact-title">Let&rsquo;s build your next mobile product.</h2>
+            <p class="contact-sub">Open to remote Mobile / Flutter / iOS roles across APAC, worldwide and Indonesia.</p>
+
+            <div class="email-row">
+              <a class="email-link" href="mailto:herlambangkurniawan321@gmail.com">
+                <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
+                <span>herlambangkurniawan321@gmail.com</span>
+              </a>
+              <button type="button" id="copy-email-btn" class="btn btn-copy" data-email="herlambangkurniawan321@gmail.com" aria-label="Copy email address">
+                <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+
+          <ul class="contact-links">
+            <li>
+              <a class="contact-link" href="https://wa.me/6287820180791" target="_blank" rel="noopener">
+                <span class="contact-link-icon"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg></span>
+                <span class="contact-link-text"><strong>WhatsApp / Phone</strong><span>+62 878-2018-0791</span></span>
+                <svg class="icon contact-link-arrow" aria-hidden="true"><use href="#i-external"/></svg>
+              </a>
+            </li>
+            <li>
+              <a class="contact-link" href="https://github.com/Zeepeline" target="_blank" rel="noopener">
+                <span class="contact-link-icon"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></span>
+                <span class="contact-link-text"><strong>GitHub</strong><span>github.com/Zeepeline</span></span>
+                <svg class="icon contact-link-arrow" aria-hidden="true"><use href="#i-external"/></svg>
+              </a>
+            </li>
+            <li>
+              <a class="contact-link" href="https://www.linkedin.com/search/results/people/?keywords=Herlambang%20Kurniawan" target="_blank" rel="noopener">
+                <span class="contact-link-icon"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></span>
+                <span class="contact-link-text"><strong>LinkedIn</strong><span>Herlambang Kurniawan</span></span>
+                <svg class="icon contact-link-arrow" aria-hidden="true"><use href="#i-external"/></svg>
+              </a>
+            </li>
+            <li class="contact-cv">
+              <a class="contact-link" href="./cv/CV_Herlambang_Kurniawan_Mobile_Developer_EN.pdf" target="_blank" rel="noopener" download>
+                <span class="contact-link-icon"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span>
+                <span class="contact-link-text"><strong>CV — English</strong><span>PDF</span></span>
+              </a>
+              <a class="contact-link" href="./cv/CV_Herlambang_Kurniawan_Mobile_Developer_ID.pdf" target="_blank" rel="noopener" download>
+                <span class="contact-link-icon"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span>
+                <span class="contact-link-text"><strong>CV — Bahasa</strong><span>PDF</span></span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 Herlambang Kurniawan · Mobile Developer · Central Java, Indonesia</p>
+      <p class="footer-links">
+        <a href="https://github.com/Zeepeline" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:herlambangkurniawan321@gmail.com">Email</a>
+        <a href="#top">Back to top ↑</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ============ TOAST ============ -->
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true">
+    <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+    <span class="toast-msg">Email copied to clipboard</span>
+  </div>
+
+  <!-- ============ LIGHTBOX ============ -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" aria-describedby="lightbox-caption" hidden>
+    <div class="lightbox-backdrop" data-close></div>
+    <div class="lightbox-dialog">
+      <button type="button" class="lightbox-close" aria-label="Close preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+
+      <div class="lightbox-stage">
+        <button type="button" id="lightbox-prev" class="lightbox-nav lightbox-nav-prev" aria-label="Previous screenshot">
+          <svg class="icon" aria-hidden="true"><use href="#i-chev-left"/></svg>
+        </button>
+        <figure class="lightbox-figure">
+          <img id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" />
+        </figure>
+        <button type="button" id="lightbox-next" class="lightbox-nav lightbox-nav-next" aria-label="Next screenshot">
+          <svg class="icon" aria-hidden="true"><use href="#i-chev-right"/></svg>
+        </button>
+      </div>
+
+      <div class="lightbox-info">
+        <div class="lightbox-text">
+          <h3 id="lightbox-title" class="lightbox-title">Screenshot</h3>
+          <p id="lightbox-caption" class="lightbox-caption"></p>
+        </div>
+        <div class="lightbox-actions">
+          <span id="lightbox-counter" class="lightbox-counter">1 / 1</span>
+          <a id="lightbox-repo-link" class="btn-sm btn-outline lightbox-repo" href="https://github.com/Zeepeline" target="_blank" rel="noopener">
+            <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+            View repo
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
