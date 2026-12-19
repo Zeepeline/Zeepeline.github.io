@@ -707,21 +707,33 @@ html[data-theme="dark"] .theme-icon {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   padding: 28px;
   min-height: 100%;
   background: var(--cobalt-plate);
   color: var(--plate-fg);
   border-radius: 0;
   overflow: hidden;
-  --px: 0px;
-  --py: 0px;
+}
+
+/* Top bar: label + discreet prev / pause / next cluster.
+   Sits in normal flow inside the plate padding (28px), so it always clears
+   the 11px corner registration marks (.reg-tl / .reg-tr at 12px). */
+.cover-plate-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
 }
 
 .cover-plate-label {
-  position: absolute;
-  top: 20px;
-  right: 36px;
+  min-width: 0;
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 16px;
@@ -729,6 +741,50 @@ html[data-theme="dark"] .theme-icon {
   letter-spacing: 0.12em;
   color: rgb(255 255 255 / 84%);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cover-controls {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.cover-ctrl-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 8%);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+}
+
+.cover-ctrl-btn:hover {
+  border-color: rgb(255 255 255 / 64%);
+  background: rgb(255 255 255 / 18%);
+}
+
+.cover-ctrl-btn:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+  border-color: #FFFFFF;
+}
+
+.cover-ctrl-btn[aria-pressed="true"] {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: var(--cobalt-plate);
 }
 
 /* Registration marks */
@@ -771,7 +827,9 @@ html[data-theme="dark"] .theme-icon {
   gap: 22px;
   width: 100%;
   max-width: 460px;
-  margin: 26px auto 0;
+  /* auto block margins centre the locked 9:16 pair in the space under the bar */
+  margin: auto;
+  padding-top: 22px;
   align-items: start;
 }
 
@@ -785,13 +843,8 @@ html[data-theme="dark"] .theme-icon {
   will-change: transform, opacity;
 }
 
-.cover-fig-a {
-  transform: translate3d(calc(var(--px) * -0.6), calc(var(--py) * -0.6), 0);
-}
-
 .cover-fig-b {
   margin-top: 24px;
-  transform: translate3d(calc(var(--px) * 0.6), calc(var(--py) * 0.6), 0);
 }
 
 .cover-specimens.is-out .cover-fig {
@@ -837,15 +890,6 @@ html[data-theme="dark"] .theme-icon {
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
 }
 
-.cover-plate[data-ratio="raw"] .cover-shot {
-  aspect-ratio: 9 / 19.5;
-  background: #111;
-}
-
-.cover-plate[data-ratio="raw"] .cover-specimens {
-  max-width: 416px;
-}
-
 .cover-fig:hover .cover-shot {
   transform: translateY(-4px);
   box-shadow: 0 0 0 1px rgb(255 255 255 / 32%), 0 20px 34px rgb(8 18 70 / 44%);
@@ -861,93 +905,6 @@ html[data-theme="dark"] .theme-icon {
 .cover-fig-cap .fig-code {
   color: #FFFFFF;
   margin-right: 6px;
-}
-
-/* Cover 4-app interactive switcher bar */
-.cover-switcher {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-  max-width: 460px;
-  margin: 22px auto 0;
-  padding-top: 14px;
-  border-top: 1px solid rgb(255 255 255 / 20%);
-}
-
-.cover-tab {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 6px 4px 10px;
-  border: 0;
-  background: transparent;
-  color: rgb(255 255 255 / 64%);
-  text-align: left;
-  cursor: pointer;
-  transition: color 180ms ease;
-}
-
-.cover-tab:hover,
-.cover-tab:focus-visible {
-  color: #FFFFFF;
-}
-
-.cover-tab.is-active {
-  color: #FFFFFF;
-}
-
-.cover-tab-num {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 12px;
-  letter-spacing: 0.08em;
-  opacity: 0.72;
-}
-
-.cover-tab-name {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-
-.cover-tab-bar {
-  position: absolute;
-  left: 4px;
-  right: 4px;
-  bottom: 0;
-  height: 2px;
-  background: rgb(255 255 255 / 22%);
-  overflow: hidden;
-}
-
-.cover-tab-bar::after {
-  content: "";
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: #FFFFFF;
-  transform: scaleX(0);
-  transform-origin: left center;
-}
-
-.cover-tab.is-active .cover-tab-bar::after {
-  animation: coverProgress 5.5s linear forwards;
-}
-
-.cover-plate.is-paused .cover-tab.is-active .cover-tab-bar::after {
-  animation-play-state: paused;
-}
-
-@keyframes coverProgress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
 }
 
 /* Choreographed cover entrance */
@@ -998,20 +955,6 @@ html[data-theme="dark"] .theme-icon {
   transform-origin: left center;
   pointer-events: none;
   z-index: 2;
-}
-
-/* Progressive scroll-reveal motion (fail-safe: visible without JS) */
-html.reveal-ready .reveal-target {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger, 0) * 60ms),
-    transform 560ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger, 0) * 60ms);
-}
-
-html.reveal-ready .reveal-target.is-visible {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 /* Smooth swap animation for pagers & Pop trio */
@@ -1977,18 +1920,128 @@ html[data-theme="dark"] .plate-yellow {
   min-width: 0;
 }
 
-.pokedex-trio .device-specimen > .specimen-img {
-  border-radius: 12px;
-}
-
-.pokedex-trio .device-specimen.is-tall::after {
-  border-radius: 0 0 11px 11px;
-}
-
+/* Unified 16px device radius: Pokedex inherits --device-radius like every
+   other mobile / game frame (no per-trio override). */
 .pokedex-trio .tall-badge {
   margin: 0 7px 7px 0;
   padding: 3px 7px;
   font-size: 10.5px;
+}
+
+/* --------------------------------------------------------------------------
+   12b. Decoupled video specimens (video is NOT inside a lightbox button;
+        clicking <video> toggles play/pause, .inspect-btn opens Lightbox)
+   -------------------------------------------------------------------------- */
+.media-video-box {
+  display: block;
+  position: relative;
+  cursor: pointer;
+}
+
+.device-specimen.is-video-specimen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "media" "caption";
+}
+
+.device-specimen.is-video-specimen > .media-video-box {
+  grid-area: media;
+  min-width: 0;
+}
+
+.media-video-box > video,
+.device-specimen.is-video-specimen .specimen-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 19.5;
+  object-fit: cover;
+  border: var(--device-border);
+  border-radius: var(--device-radius);
+  background: #111;
+  box-shadow: var(--device-shadow);
+  cursor: pointer;
+}
+
+.pop-trio .device-specimen.is-video-specimen .specimen-img {
+  aspect-ratio: 1179 / 2564;
+}
+
+.media-video-box > video:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.media-video-box .video-live-badge {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+}
+
+.media-video-box .tall-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  margin: 0;
+}
+
+.pokedex-trio .media-video-box .tall-badge {
+  right: 7px;
+  bottom: 7px;
+}
+
+.specimen-foot {
+  grid-area: caption;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 10px;
+}
+
+.specimen-foot .shot-caption {
+  min-width: 0;
+  margin-top: 0;
+}
+
+.inspect-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 140ms var(--ease), color 140ms var(--ease), background-color 140ms var(--ease);
+}
+
+.inspect-btn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.inspect-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.figure-meta-text {
+  min-width: 0;
+}
+
+.figure-meta-text[hidden] {
+  display: none;
 }
 
 /* --------------------------------------------------------------------------
@@ -2870,6 +2923,16 @@ img.square-specimen {
   line-height: 0;
 }
 
+.game-frame > video,
+.game-frame > .game-video {
+  cursor: pointer;
+}
+
+.game-frame > video:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
 .game-video {
   display: block;
   width: 100%;
@@ -2884,6 +2947,15 @@ img.square-specimen {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.video-controls .gif-toggle {
+  margin-top: 0;
+}
+
+.video-controls .inspect-btn {
+  min-height: 34px;
+  padding: 0 12px;
 }
 
 .reel-toggle {
@@ -2939,6 +3011,32 @@ img.square-specimen {
   border-radius: var(--device-radius);
   background: #111;
   box-shadow: var(--device-shadow);
+  cursor: pointer;
+}
+
+.reel-video:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.reel-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  width: min(290px, 100%);
+}
+
+.reel-controls .gif-toggle {
+  flex: none;
+  margin-top: 0;
+}
+
+.reel-controls .reel-caption {
+  flex: 1 1 140px;
+  min-width: 0;
+  text-align: left;
 }
 
 .reel-caption {
@@ -2969,6 +3067,7 @@ img.square-specimen {
   line-height: 14px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
   pointer-events: none;
 }
 
@@ -3859,20 +3958,28 @@ dialog.lightbox[open] {
     padding: 20px 20px 28px;
   }
 
-  .cover-plate-label {
-    top: 14px;
-    right: 30px;
+  .cover-plate-bar {
+    gap: 8px;
   }
 
-  .reg-tl, .reg-tr { top: 8px; }
+  .cover-plate-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  .cover-controls {
+    gap: 4px;
+  }
+
+  .reg-tl, .reg-tr { top: 6px; }
   .reg-bl, .reg-br { bottom: 8px; }
-  .reg-tl, .reg-bl { left: 8px; }
-  .reg-tr, .reg-br { right: 8px; }
+  .reg-tl, .reg-bl { left: 6px; }
+  .reg-tr, .reg-br { right: 6px; }
 
   .cover-specimens {
     max-width: 260px;
     gap: 14px;
-    margin-top: 18px;
+    padding-top: 16px;
   }
 
   .cover-fig {
@@ -3881,19 +3988,6 @@ dialog.lightbox[open] {
 
   .cover-fig-b {
     margin-top: 16px;
-  }
-
-  :root,
-  html[data-theme="light"],
-  html[data-theme="dark"] {
-    --device-radius: 12px;
-  }
-
-  .cover-switcher {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px 10px;
-    margin-top: 16px;
-    padding-top: 10px;
   }
 
   .cover-fig-cap {
@@ -4034,16 +4128,6 @@ dialog.lightbox[open] {
   .cover-fig:hover .cover-shot {
     transform: none;
   }
-
-  html.reveal-ready .reveal-target {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  .cover-tab.is-active .cover-tab-bar::after {
-    transform: scaleX(1);
-    animation: none !important;
-  }
 }
 
 /* --------------------------------------------------------------------------
@@ -4073,16 +4157,6 @@ dialog.lightbox[open] {
   .square-specimen .shot-btn:hover .specimen-img,
   .cover-fig:hover .cover-shot {
     transform: none;
-  }
-
-  html.reveal-ready .reveal-target {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  .cover-tab.is-active .cover-tab-bar::after {
-    transform: scaleX(1);
-    animation: none !important;
   }
 }
 

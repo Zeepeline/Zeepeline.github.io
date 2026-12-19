@@ -30,7 +30,7 @@
         video: {
           src: 'assets/videos/dokfin_reel.mp4',
           poster: 'assets/screenshots/dokfin/screen_01.webp',
-          label: '4-screen walkthrough video'
+          label: '4-screen interface tour'
         },
         screenshots: [
           {
@@ -78,7 +78,7 @@
         video: {
           src: 'assets/videos/dokpos_reel.mp4',
           poster: 'assets/screenshots/dokpos/screen_01.webp',
-          label: '4-screen cashier walkthrough'
+          label: '4-screen cashier tour'
         },
         screenshots: [
           {
@@ -126,7 +126,7 @@
         video: {
           src: 'assets/videos/fiberstreamku_reel.mp4',
           poster: 'assets/screenshots/fiberstreamku/screen_01.webp',
-          label: '4-screen subscriber walkthrough'
+          label: '4-screen subscriber tour'
         },
         screenshots: [
           {
@@ -322,7 +322,7 @@
         video: {
           src: 'assets/videos/pop_ios_reel.mp4',
           poster: 'assets/screenshots/pop-activity-ios/01_tasks.png',
-          label: '5-screen native iOS walkthrough'
+          label: '5-screen iOS interface tour'
         },
         screenshots: [
           {
@@ -377,7 +377,7 @@
         video: {
           src: 'assets/videos/pokedex_scroll.mp4',
           poster: 'assets/screenshots/pokedex-flutter/detail_page.jpeg',
-          label: 'Live scrollable stats & evolution chain'
+          label: 'Scrollable stats & evolution preview'
         },
         screenshots: [
           {
@@ -492,7 +492,7 @@
         video: {
           src: 'assets/videos/cardgame_preview.mp4',
           poster: 'assets/screenshots/exploding-kittens/gameplay.png',
-          label: 'Lobby & turn-based table preview reel'
+          label: 'Lobby & table interface preview'
         },
         screenshots: [
           {

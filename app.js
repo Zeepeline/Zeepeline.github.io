@@ -50,6 +50,141 @@
     return n < 10 ? '0' + n : String(n);
   }
 
+  /* ========================================================================
+     GLOBAL VIDEO MANAGER (TRUE LAZY PLAYBACK + NATIVE-SYNCED CONTROLS)
+     ======================================================================== */
+  var VideoManager = (function () {
+    var observed = new Set();
+    var intersecting = new Set();
+    var observer = null;
+
+    function isHidden(vid) {
+      return Boolean(!vid || !vid.isConnected || vid.hidden || vid.closest('[hidden]'));
+    }
+
+    function canAutoPlay(vid) {
+      return (
+        !isHidden(vid) &&
+        !vid.hasAttribute('data-user-paused') &&
+        !prefersReducedMotion() &&
+        !document.hidden
+      );
+    }
+
+    function ensureObserver() {
+      if (observer || typeof IntersectionObserver !== 'function') return observer;
+      observer = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            var vid = entry.target;
+            if (entry.isIntersecting) {
+              intersecting.add(vid);
+              if (canAutoPlay(vid)) {
+                vid.play().catch(function () {});
+              } else if (isHidden(vid)) {
+                vid.pause();
+              }
+            } else {
+              intersecting.delete(vid);
+              vid.pause();
+            }
+          });
+        },
+        { threshold: 0.2 }
+      );
+      return observer;
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        observed.forEach(function (vid) {
+          if (!vid.paused) vid.pause();
+        });
+      } else {
+        intersecting.forEach(function (vid) {
+          if (canAutoPlay(vid)) {
+            vid.play().catch(function () {});
+          }
+        });
+      }
+    });
+
+    function observeVideo(vid) {
+      if (!vid) return;
+      observed.add(vid);
+      var io = ensureObserver();
+      if (io) {
+        io.observe(vid);
+      } else if (canAutoPlay(vid)) {
+        vid.play().catch(function () {});
+      }
+    }
+
+    function unobserveVideo(vid) {
+      if (!vid) return;
+      observed.delete(vid);
+      intersecting.delete(vid);
+      if (observer) {
+        observer.unobserve(vid);
+      }
+    }
+
+    function bindVideoControls(vid, btn) {
+      if (!vid) return null;
+
+      if (vid._unbindVideoControls) vid._unbindVideoControls();
+      if (btn && btn._unbindVideoControls) btn._unbindVideoControls();
+
+      function sync() {
+        if (!btn) return;
+        var playing = !vid.paused;
+        btn.setAttribute('aria-pressed', String(playing));
+        btn.innerHTML = playing ? '&#10074;&#10074; Pause' : '&#9654; Play';
+      }
+
+      function toggle(e) {
+        if (e) e.stopPropagation();
+        if (vid.paused) {
+          vid.removeAttribute('data-user-paused');
+          vid.play().catch(function () {});
+        } else {
+          vid.setAttribute('data-user-paused', 'true');
+          vid.pause();
+        }
+      }
+
+      vid.addEventListener('play', sync);
+      vid.addEventListener('pause', sync);
+      vid.addEventListener('click', toggle);
+      if (btn) {
+        btn.addEventListener('click', toggle);
+      }
+
+      function unbind() {
+        vid.removeEventListener('play', sync);
+        vid.removeEventListener('pause', sync);
+        vid.removeEventListener('click', toggle);
+        if (btn) {
+          btn.removeEventListener('click', toggle);
+          if (btn._unbindVideoControls === unbind) btn._unbindVideoControls = null;
+        }
+        if (vid._unbindVideoControls === unbind) vid._unbindVideoControls = null;
+      }
+
+      vid._unbindVideoControls = unbind;
+      if (btn) btn._unbindVideoControls = unbind;
+
+      sync();
+      return unbind;
+    }
+
+    return {
+      observeVideo: observeVideo,
+      unobserveVideo: unobserveVideo,
+      bindVideoControls: bindVideoControls
+    };
+  })();
+
   function formatShotSpec(projectId, shot) {
     var dims = shot.width && shot.height ? shot.width + '×' + shot.height : '';
     var label = '';
@@ -329,9 +464,12 @@
           '" type="video/mp4" />' +
           '</video>' +
           '</div>' +
-          '<p class="reel-caption">' +
+          '<div class="reel-controls">' +
+          '<button type="button" class="gif-toggle" data-video-btn aria-pressed="false">&#9654; Play</button>' +
+          '<span class="reel-caption">' +
           esc(project.title + ' — ' + project.video.label) +
-          '</p>' +
+          '</span>' +
+          '</div>' +
           '</div>'
         : '') +
       '<div class="figure-bar">' +
@@ -356,7 +494,7 @@
       (project.video
         ? '<button type="button" class="reel-toggle" data-reel-toggle="' +
           esc(project.id) +
-          '" aria-pressed="false">&#9654; Video</button>'
+          '" aria-pressed="false">&#9654; Tour</button>'
         : '') +
       '</div>' +
       '</div>' +
@@ -428,16 +566,19 @@
           '" type="video/mp4" />' +
           '</video>' +
           '</div>' +
-          '<p class="reel-caption">Dokfin — ' +
+          '<div class="reel-controls">' +
+          '<button type="button" class="gif-toggle" data-video-btn aria-pressed="false">&#9654; Play</button>' +
+          '<span class="reel-caption">Dokfin — ' +
           esc(dokfin.video.label) +
-          '</p>' +
+          '</span>' +
+          '</div>' +
           '</div>'
         : '') +
       '<div class="figure-bar">' +
       '<span class="figure-num">FIG. 03—06</span>' +
-      '<span>Official Play Store artwork</span>' +
+      '<span class="figure-meta-text" data-reel-meta="dokfin">Official Play Store artwork</span>' +
       (dokfin.video
-        ? '<button type="button" class="reel-toggle" data-reel-toggle="dokfin" aria-pressed="false" style="margin-left:auto">&#9654; Watch video</button>'
+        ? '<button type="button" class="reel-toggle" data-reel-toggle="dokfin" aria-pressed="false" style="margin-left:auto">&#9654; Screen tour</button>'
         : '') +
       '</div>' +
       '</div>' +
@@ -476,7 +617,17 @@
 
     root.innerHTML = dokfinHtml + pairHtml + difabikeHtml;
 
-    /* Inline 2-screen pagers & video walkthrough toggles for Production apps */
+    /* Bind video controls & viewport observer on inline screen tour stages */
+    $$('.plate-reel-stage', root).forEach(function (stage) {
+      var vid = $('video', stage);
+      var playBtn = $('[data-video-btn]', stage);
+      if (vid) {
+        VideoManager.bindVideoControls(vid, playBtn);
+        VideoManager.observeVideo(vid);
+      }
+    });
+
+    /* Inline 2-screen pagers & screen tour toggles for Production apps */
     root.addEventListener('click', function (e) {
       var reelBtn = e.target.closest('.reel-toggle[data-reel-toggle]');
       if (reelBtn) {
@@ -490,13 +641,18 @@
         var opening = stage.hidden;
         stage.hidden = !opening;
         gridEl.hidden = opening;
+        var metaEl = plateEl.querySelector('[data-reel-meta="' + rpid + '"]');
+        if (metaEl) metaEl.hidden = opening;
         reelBtn.setAttribute('aria-pressed', String(opening));
-        reelBtn.innerHTML = opening ? '&#10005; Screens' : (rpid === 'dokfin' ? '&#9654; Watch video' : '&#9654; Video');
+        reelBtn.innerHTML = opening ? '&#10005; Screens' : (rpid === 'dokfin' ? '&#9654; Screen tour' : '&#9654; Tour');
         var vid = stage.querySelector('video');
         if (vid) {
           if (opening) {
             vid.currentTime = 0;
-            vid.play().catch(function () {});
+            vid.removeAttribute('data-user-paused');
+            if (!prefersReducedMotion()) {
+              vid.play().catch(function () {});
+            }
           } else {
             vid.pause();
           }
@@ -515,13 +671,15 @@
       if (plateForPager) {
         var openStage = plateForPager.querySelector('[data-reel-stage="' + pid + '"]');
         var openToggle = plateForPager.querySelector('[data-reel-toggle="' + pid + '"]');
+        var openMeta = plateForPager.querySelector('[data-reel-meta="' + pid + '"]');
+        if (openMeta) openMeta.hidden = false;
         if (openStage && !openStage.hidden) {
           openStage.hidden = true;
           var openVid = openStage.querySelector('video');
           if (openVid) openVid.pause();
           if (openToggle) {
             openToggle.setAttribute('aria-pressed', 'false');
-            openToggle.innerHTML = '&#9654; Video';
+            openToggle.innerHTML = '&#9654; Tour';
           }
         }
       }
@@ -1455,28 +1613,33 @@
       var v = pop.video;
       return (
         '<div class="pop-slot pop-slot-center">' +
-        '<button type="button" class="device-specimen shot-btn" data-lb-project="' +
-        esc(pop.id) +
-        '" data-lb-index="0" aria-label="Inspect Pop Activity Tracker screens">' +
-        '<span class="video-live-badge">&#9654; Live reel</span>' +
-        '<video class="specimen-img auto-video" autoplay loop muted playsinline preload="metadata" poster="' +
+        '<div class="device-specimen is-video-specimen">' +
+        '<div class="media-video-box">' +
+        '<span class="video-live-badge">Screen tour</span>' +
+        '<video class="specimen-img auto-video" loop muted playsinline preload="none" poster="' +
         esc(v.poster) +
         '">' +
         '<source src="' +
         esc(v.src) +
         '" type="video/mp4" />' +
         '</video>' +
+        '</div>' +
+        '<div class="specimen-foot">' +
         '<span class="shot-caption">' +
         esc(v.label) +
         '</span>' +
-        '</button>' +
+        '<button type="button" class="inspect-btn" data-lb-project="' +
+        esc(pop.id) +
+        '" data-lb-index="0" aria-label="Inspect Pop Activity Tracker screens in lightbox">Inspect &#x2922;</button>' +
+        '</div>' +
+        '</div>' +
         '</div>'
       );
     }
 
     var popTabsHtml =
       (pop.video
-        ? '<button type="button" class="pop-tab is-active" role="tab" aria-selected="true" tabindex="0" data-pop-reel="true">&#9654; Live reel</button>'
+        ? '<button type="button" class="pop-tab is-active" role="tab" aria-selected="true" tabindex="0" data-pop-reel="true">&#9654; Screen tour</button>'
         : '') +
       pop.screenshots
         .map(function (shot, idx) {
@@ -1512,7 +1675,7 @@
       renderBeats(pop.beats) +
       renderRepoProof(pop.repo) +
       '<div class="plate plate-yellow">' +
-      '<div class="pop-trio" id="pop-trio" aria-live="polite">' +
+      '<div class="pop-trio" id="pop-trio">' +
       renderPopSlot(pop, 4, 'pop-slot-left') +
       (pop.video ? renderPopVideoSlot() : renderPopSlot(pop, 0, 'pop-slot-center')) +
       renderPopSlot(pop, 1, 'pop-slot-right') +
@@ -1522,7 +1685,10 @@
       '</div>' +
       '<div class="figure-bar">' +
       '<span class="figure-num">FIG. 18—22</span>' +
-      '<span>Raw iOS captures &amp; live 5-screen walkthrough · 1179×2564</span>' +
+      '<span>Raw iOS captures &amp; 5-screen interface tour · 1179×2564</span>' +
+      (pop.video
+        ? '<button type="button" class="gif-toggle" id="pop-video-toggle" aria-pressed="false" style="margin-left:auto">&#9654; Play</button>'
+        : '') +
       '</div>' +
       '</div>' +
       '</article>';
@@ -1545,25 +1711,28 @@
           var isTall = Boolean(shot.tall);
           if (isTall && pokedex.video) {
             return (
-              '<button type="button" class="device-specimen shot-btn is-tall" data-lb-project="' +
-              esc(pokedex.id) +
-              '" data-lb-index="' +
-              idx +
-              '" aria-label="Inspect Pokédex — ' +
-              esc(shot.caption) +
-              '">' +
-              '<span class="tall-badge">Live scroll &updownarrow;</span>' +
-              '<video class="specimen-img auto-video" autoplay loop muted playsinline preload="metadata" poster="' +
+              '<div class="device-specimen is-tall is-video-specimen">' +
+              '<div class="media-video-box">' +
+              '<span class="tall-badge">Scroll preview &updownarrow;</span>' +
+              '<video id="pokedex-video" class="specimen-img auto-video" loop muted playsinline preload="none" poster="' +
               esc(shot.src) +
               '">' +
               '<source src="' +
               esc(pokedex.video.src) +
               '" type="video/mp4" />' +
               '</video>' +
+              '</div>' +
+              '<div class="specimen-foot">' +
               '<span class="shot-caption">' +
-              esc(shot.caption) +
+              esc(pokedex.video.label) +
               '</span>' +
-              '</button>'
+              '<button type="button" class="inspect-btn" data-lb-project="' +
+              esc(pokedex.id) +
+              '" data-lb-index="' +
+              idx +
+              '" aria-label="Inspect Pokédex detail screen in lightbox">Inspect &#x2922;</button>' +
+              '</div>' +
+              '</div>'
             );
           }
           return (
@@ -1596,7 +1765,10 @@
       '</div>' +
       '<div class="figure-bar">' +
       '<span class="figure-num">FIG. 23—25</span>' +
-      '<span>Raw Android captures &amp; live detail scroll · Hive offline storage</span>' +
+      '<span>Raw Android captures &amp; scrollable detail preview · Hive offline storage</span>' +
+      (pokedex.video
+        ? '<button type="button" class="gif-toggle" id="pokedex-play-toggle" aria-pressed="false" style="margin-left:auto">&#9654; Play</button>'
+        : '') +
       '</div>' +
       '</div>' +
       '</article>';
@@ -1712,29 +1884,59 @@
       absensiHtml +
       indexHtml;
 
-    /* Wire Pop Activity Tracker live reel + 5-screen trio tabs */
+    /* Wire Pokédex detail scroll video & synced Play/Pause control */
+    var pokedexVideo = $('#pokedex-video', root);
+    var pokedexPlayBtn = $('#pokedex-play-toggle', root);
+    if (pokedexVideo) {
+      VideoManager.bindVideoControls(pokedexVideo, pokedexPlayBtn);
+      VideoManager.observeVideo(pokedexVideo);
+    }
+
+    /* Wire Pop Activity Tracker screen tour + 5-screen trio tabs */
     var popTrio = $('#pop-trio', root);
     var popTabsWrap = $('.pop-tabs', root);
+    var popPlayBtn = $('#pop-video-toggle', root);
     if (popTrio && popTabsWrap) {
       var popTabs = $$('.pop-tab', popTabsWrap);
       var popTotal = pop.screenshots.length;
       var popActiveTab = 0;
+      var currentPopVideo = $('video', popTrio);
+
+      if (currentPopVideo) {
+        VideoManager.bindVideoControls(currentPopVideo, popPlayBtn);
+        VideoManager.observeVideo(currentPopVideo);
+      } else if (popPlayBtn) {
+        popPlayBtn.hidden = true;
+      }
 
       function activatePopTab(tabIdx, focusTab) {
         popActiveTab = ((tabIdx % popTabs.length) + popTabs.length) % popTabs.length;
         var activeEl = popTabs[popActiveTab];
         var isReel = activeEl && activeEl.hasAttribute('data-pop-reel');
 
+        if (currentPopVideo) {
+          currentPopVideo.pause();
+          VideoManager.unobserveVideo(currentPopVideo);
+          if (currentPopVideo._unbindVideoControls) currentPopVideo._unbindVideoControls();
+          currentPopVideo = null;
+        }
+
         if (isReel && pop.video) {
           popTrio.innerHTML =
             renderPopSlot(pop, 4, 'pop-slot-left') +
             renderPopVideoSlot() +
             renderPopSlot(pop, 1, 'pop-slot-right');
-          var vid = popTrio.querySelector('video');
-          if (vid && !prefersReducedMotion()) {
-            vid.play().catch(function () {});
+          if (popPlayBtn) popPlayBtn.hidden = false;
+          currentPopVideo = $('video', popTrio);
+          if (currentPopVideo) {
+            VideoManager.bindVideoControls(currentPopVideo, popPlayBtn);
+            VideoManager.observeVideo(currentPopVideo);
+            if (!prefersReducedMotion()) {
+              currentPopVideo.play().catch(function () {});
+            }
           }
         } else {
+          if (popPlayBtn) popPlayBtn.hidden = true;
           var screenIdx = parseInt(activeEl.getAttribute('data-pop-idx'), 10) || 0;
           var leftIdx = (screenIdx - 1 + popTotal) % popTotal;
           var rightIdx = (screenIdx + 1) % popTotal;
@@ -1813,18 +2015,18 @@
       '</div>' +
       renderRepoProof(legenda.repo) +
       '<div class="game-frame">' +
-      '<button type="button" class="shot-btn game-shot-btn" id="legenda-shot-btn" data-lb-project="' +
-      esc(legenda.id) +
-      '" data-lb-index="0" aria-label="Inspect Legenda Lumina — ' +
-      esc(poster.caption) +
-      '">' +
-      '<video id="legenda-video" class="game-img game-video is-pixelated auto-video" autoplay loop muted playsinline preload="metadata" poster="' +
+      '<video id="legenda-video" class="game-img game-video is-pixelated auto-video" loop muted playsinline preload="none" poster="' +
       esc(poster.src) +
       '">' +
       '<source src="' +
       esc(legenda.video.src) +
       '" type="video/mp4" />' +
       '</video>' +
+      '<button type="button" class="shot-btn game-shot-btn" id="legenda-sprite-btn" data-lb-project="' +
+      esc(legenda.id) +
+      '" data-lb-index="1" aria-label="Inspect Legenda Lumina — ' +
+      esc(sprite.caption) +
+      '" hidden>' +
       '<img id="legenda-media-img" class="game-img is-pixelated is-sprite-stage" src="' +
       esc(sprite.src) +
       '" alt="' +
@@ -1833,13 +2035,16 @@
       sprite.width +
       '" height="' +
       sprite.height +
-      '" loading="lazy" decoding="async" hidden />' +
+      '" loading="lazy" decoding="async" />' +
       '</button>' +
       '</div>' +
       '<div class="figure-bar">' +
       '<div class="video-controls">' +
-      '<button type="button" class="gif-toggle" id="legenda-play-toggle" aria-pressed="true">&#10074;&#10074; Pause</button>' +
+      '<button type="button" class="gif-toggle" id="legenda-play-toggle" aria-pressed="false">&#9654; Play</button>' +
       '<button type="button" class="gif-toggle" id="legenda-gif-toggle" aria-pressed="false">4×4 sprite sheet</button>' +
+      '<button type="button" class="inspect-btn" id="legenda-inspect-btn" data-lb-project="' +
+      esc(legenda.id) +
+      '" data-lb-index="0" aria-label="Inspect Legenda Lumina in lightbox">Inspect &#x2922;</button>' +
       '</div>' +
       '<span class="figure-num">FIG. 28—29 · Live Godot 4.7 gameplay</span>' +
       '</div>' +
@@ -1855,25 +2060,22 @@
       '</div>' +
       renderRepoProof(cardgame.repo) +
       '<div class="game-frame">' +
-      '<button type="button" class="shot-btn game-shot-btn" data-lb-project="' +
-      esc(cardgame.id) +
-      '" data-lb-index="0" aria-label="Inspect Turn-Based Card Engine — ' +
-      esc(cardShot.caption) +
-      '">' +
-      '<video id="cardgame-video" class="game-img game-video auto-video" autoplay loop muted playsinline preload="metadata" poster="' +
+      '<video id="cardgame-video" class="game-img game-video auto-video" loop muted playsinline preload="none" poster="' +
       esc(cardShot.src) +
       '">' +
       '<source src="' +
       esc(cardgame.video.src) +
       '" type="video/mp4" />' +
       '</video>' +
-      '</button>' +
       '</div>' +
       '<div class="figure-bar">' +
       '<div class="video-controls">' +
-      '<button type="button" class="gif-toggle" id="cardgame-play-toggle" aria-pressed="true">&#10074;&#10074; Pause</button>' +
+      '<button type="button" class="gif-toggle" id="cardgame-play-toggle" aria-pressed="false">&#9654; Play</button>' +
+      '<button type="button" class="inspect-btn" id="cardgame-inspect-btn" data-lb-project="' +
+      esc(cardgame.id) +
+      '" data-lb-index="0" aria-label="Inspect Turn-Based Card Engine in lightbox">Inspect &#x2922;</button>' +
       '</div>' +
-      '<span class="figure-num">FIG. 30—31 · Gameplay preview</span>' +
+      '<span class="figure-num">FIG. 30—31 · Interface preview</span>' +
       '</div>' +
       '</article>' +
       '</div>';
@@ -1881,50 +2083,36 @@
     var toggleBtn = $('#legenda-gif-toggle', root);
     var playLegendaBtn = $('#legenda-play-toggle', root);
     var playCardBtn = $('#cardgame-play-toggle', root);
+    var inspectLegendaBtn = $('#legenda-inspect-btn', root);
     var legendaVideo = $('#legenda-video', root);
     var cardVideo = $('#cardgame-video', root);
-    var mediaImg = $('#legenda-media-img', root);
-    var shotBtn = $('#legenda-shot-btn', root);
+    var spriteBtn = $('#legenda-sprite-btn', root);
     var showingSprite = false;
 
-    function wirePlayPause(btn, vid) {
-      if (!btn || !vid) return;
-      if (prefersReducedMotion()) {
-        vid.pause();
-        vid.setAttribute('data-user-paused', 'true');
-        btn.setAttribute('aria-pressed', 'false');
-        btn.innerHTML = '&#9654; Play';
-      }
-      btn.addEventListener('click', function () {
-        if (vid.paused) {
-          vid.removeAttribute('data-user-paused');
-          vid.play().catch(function () {});
-          btn.setAttribute('aria-pressed', 'true');
-          btn.innerHTML = '&#10074;&#10074; Pause';
-        } else {
-          vid.setAttribute('data-user-paused', 'true');
-          vid.pause();
-          btn.setAttribute('aria-pressed', 'false');
-          btn.innerHTML = '&#9654; Play';
-        }
-      });
+    if (legendaVideo) {
+      VideoManager.bindVideoControls(legendaVideo, playLegendaBtn);
+      VideoManager.observeVideo(legendaVideo);
     }
 
-    wirePlayPause(playLegendaBtn, legendaVideo);
-    wirePlayPause(playCardBtn, cardVideo);
+    if (cardVideo) {
+      VideoManager.bindVideoControls(cardVideo, playCardBtn);
+      VideoManager.observeVideo(cardVideo);
+    }
 
-    if (toggleBtn && legendaVideo && mediaImg && shotBtn) {
+    if (toggleBtn && legendaVideo && spriteBtn) {
       toggleBtn.addEventListener('click', function () {
         showingSprite = !showingSprite;
         legendaVideo.hidden = showingSprite;
-        mediaImg.hidden = !showingSprite;
+        spriteBtn.hidden = !showingSprite;
         if (playLegendaBtn) playLegendaBtn.hidden = showingSprite;
+        if (inspectLegendaBtn) {
+          inspectLegendaBtn.setAttribute('data-lb-index', showingSprite ? '1' : '0');
+        }
         if (showingSprite) {
           legendaVideo.pause();
         } else if (!legendaVideo.hasAttribute('data-user-paused') && !prefersReducedMotion()) {
           legendaVideo.play().catch(function () {});
         }
-        shotBtn.setAttribute('data-lb-index', showingSprite ? '1' : '0');
         toggleBtn.setAttribute('aria-pressed', String(showingSprite));
         toggleBtn.textContent = showingSprite ? 'Back to gameplay video' : '4×4 sprite sheet';
       });
@@ -2375,6 +2563,7 @@
 
     /* Global click delegation for all gallery triggers */
     document.addEventListener('click', function (e) {
+      if (e.target.closest('video')) return;
       var trigger = e.target.closest('[data-lb-project][data-lb-index]');
       if (!trigger) return;
       var pid = trigger.getAttribute('data-lb-project');
@@ -2483,7 +2672,7 @@
   }
 
   /* ========================================================================
-     COVER INTERACTIVE SHOWCASE (4 MATCHED-PAIR SLIDES + SUBTLE MOTION)
+     COVER INTERACTIVE SHOWCASE (4 MATCHED-PAIR SLIDES + EXPLICIT CONTROLS)
      ======================================================================== */
   function initCoverShowcase() {
     var plate = $('#cover-plate');
@@ -2494,11 +2683,14 @@
     var imgB = $('#cover-img-b');
     var capA = $('#cover-cap-a');
     var capB = $('#cover-cap-b');
+    var labelEl = $('#cover-plate-label');
+    var prevBtn = $('#cover-prev');
+    var pauseBtn = $('#cover-pause');
+    var nextBtn = $('#cover-next');
     if (!plate || !specimens || !imgA || !imgB) return;
 
     var slides = [
       {
-        ratio: 'store',
         href: '#project-dokfin',
         a: {
           src: 'assets/screenshots/dokfin/screen_01.webp',
@@ -2518,7 +2710,6 @@
         }
       },
       {
-        ratio: 'store',
         href: '#project-dokpos',
         a: {
           src: 'assets/screenshots/dokpos/screen_01.webp',
@@ -2538,7 +2729,6 @@
         }
       },
       {
-        ratio: 'store',
         href: '#project-fiberstreamku',
         a: {
           src: 'assets/screenshots/fiberstreamku/screen_01.webp',
@@ -2558,7 +2748,6 @@
         }
       },
       {
-        ratio: 'raw',
         href: '#project-pop-activity',
         a: {
           src: 'assets/screenshots/pop-activity-ios/01_tasks.png',
@@ -2592,18 +2781,44 @@
     var activeIdx = 0;
     var timer = null;
     var swapTimer = null;
-    var paused = false;
+    var userPaused = prefersReducedMotion();
+    var hoverPaused = false;
+    var focusPaused = false;
     var DURATION = 5000;
 
+    function updateLabel() {
+      if (labelEl) {
+        labelEl.textContent =
+          'SELECTED WORK · ' + pad2(activeIdx + 1) + ' / ' + pad2(slides.length);
+      }
+    }
+
+    function syncPauseButton() {
+      if (!pauseBtn) return;
+      pauseBtn.setAttribute('aria-pressed', String(userPaused));
+      pauseBtn.setAttribute(
+        'aria-label',
+        userPaused ? 'Resume cover showcase' : 'Pause cover showcase'
+      );
+      var iconEl = pauseBtn.querySelector('[aria-hidden="true"]');
+      var symbol = userPaused ? '\u25B6' : '\u275A\u275A';
+      if (iconEl) {
+        iconEl.textContent = symbol;
+      } else {
+        pauseBtn.textContent = symbol;
+      }
+    }
+
     function applySlide(idx, animate) {
-      var slide = slides[idx];
+      var nextIdx = ((idx % slides.length) + slides.length) % slides.length;
+      var slide = slides[nextIdx];
       if (!slide) return;
-      activeIdx = idx;
+      activeIdx = nextIdx;
+      updateLabel();
 
       function commitDom() {
-        plate.setAttribute('data-ratio', slide.ratio);
-        figA.setAttribute('href', slide.href);
-        figB.setAttribute('href', slide.href);
+        if (figA) figA.setAttribute('href', slide.href);
+        if (figB) figB.setAttribute('href', slide.href);
         imgA.src = slide.a.src;
         imgA.width = slide.a.w;
         imgA.height = slide.a.h;
@@ -2612,8 +2827,14 @@
         imgB.width = slide.b.w;
         imgB.height = slide.b.h;
         imgB.alt = slide.b.alt;
-        capA.innerHTML = '<span class="fig-code">' + esc(slide.a.code) + '</span> ' + esc(slide.a.text);
-        capB.innerHTML = '<span class="fig-code">' + esc(slide.b.code) + '</span> ' + esc(slide.b.text);
+        if (capA) {
+          capA.innerHTML =
+            '<span class="fig-code">' + esc(slide.a.code) + '</span> ' + esc(slide.a.text);
+        }
+        if (capB) {
+          capB.innerHTML =
+            '<span class="fig-code">' + esc(slide.b.code) + '</span> ' + esc(slide.b.text);
+        }
       }
 
       if (!animate || prefersReducedMotion()) {
@@ -2634,179 +2855,99 @@
 
     function scheduleNext() {
       clearTimeout(timer);
-      if (paused || prefersReducedMotion() || document.hidden) return;
+      if (userPaused || hoverPaused || focusPaused || document.hidden) return;
       timer = setTimeout(function () {
-        applySlide((activeIdx + 1) % slides.length, true);
+        applySlide(activeIdx + 1, true);
         scheduleNext();
       }, DURATION);
     }
 
-    plate.addEventListener('mouseenter', function () {
-      paused = true;
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function () {
+        applySlide(activeIdx - 1, true);
+        scheduleNext();
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        applySlide(activeIdx + 1, true);
+        scheduleNext();
+      });
+    }
+
+    if (pauseBtn) {
+      pauseBtn.addEventListener('click', function () {
+        userPaused = !userPaused;
+        syncPauseButton();
+        if (userPaused) {
+          clearTimeout(timer);
+        } else {
+          focusPaused = false;
+          scheduleNext();
+        }
+      });
+    }
+
+    plate.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      hoverPaused = true;
       clearTimeout(timer);
     });
 
-    plate.addEventListener('mouseleave', function () {
-      paused = false;
-      plate.style.setProperty('--px', '0px');
-      plate.style.setProperty('--py', '0px');
+    plate.addEventListener('pointerleave', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      hoverPaused = false;
       scheduleNext();
     });
 
     plate.addEventListener('focusin', function () {
-      paused = true;
+      focusPaused = true;
       clearTimeout(timer);
     });
 
     plate.addEventListener('focusout', function (e) {
       if (plate.contains(e.relatedTarget)) return;
-      paused = false;
+      focusPaused = false;
       scheduleNext();
     });
 
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
         clearTimeout(timer);
-      } else if (!paused) {
+      } else {
         scheduleNext();
       }
     });
 
-    /* Subtle desktop pointer micro-parallax inside cobalt plate */
-    if (hasFinePointer() && !prefersReducedMotion()) {
-      var rafId = 0;
-      plate.addEventListener('pointermove', function (e) {
-        if (e.pointerType !== 'mouse') return;
-        var rect = plate.getBoundingClientRect();
-        var nx = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
-        var ny = ((e.clientY - rect.top) / rect.height - 0.5) * 10;
-        if (rafId) return;
-        rafId = requestAnimationFrame(function () {
-          rafId = 0;
-          plate.style.setProperty('--px', nx.toFixed(2) + 'px');
-          plate.style.setProperty('--py', ny.toFixed(2) + 'px');
-        });
-      });
-    }
-
+    updateLabel();
+    syncPauseButton();
     scheduleNext();
   }
 
   /* ========================================================================
-     SCROLL PROGRESS HAIRLINE & FAIL-SAFE REVEAL CHOREOGRAPHY
+     SCROLL PROGRESS HAIRLINE
      ======================================================================== */
   function initScrollMotion() {
     var progressBar = $('#scroll-progress');
-    if (progressBar) {
-      var scrollRaf = 0;
-      function updateProgress() {
-        scrollRaf = 0;
-        var doc = document.documentElement;
-        var max = Math.max(1, doc.scrollHeight - window.innerHeight);
-        var pct = Math.min(1, Math.max(0, window.scrollY / max));
-        progressBar.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
-      }
-      window.addEventListener(
-        'scroll',
-        function () {
-          if (!scrollRaf) scrollRaf = requestAnimationFrame(updateProgress);
-        },
-        { passive: true }
-      );
-      updateProgress();
+    if (!progressBar) return;
+
+    var scrollRaf = 0;
+    function updateProgress() {
+      scrollRaf = 0;
+      var doc = document.documentElement;
+      var max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      var pct = Math.min(1, Math.max(0, window.scrollY / max));
+      progressBar.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
     }
-
-    if (prefersReducedMotion() || typeof IntersectionObserver !== 'function') return;
-
-    var selectors = [
-      '.chapter-rule',
-      '.chapter-headline',
-      '.spread-flagship .spread-head',
-      '.spread-flagship .plate',
-      '.pair-col',
-      '.spread-horizontal',
-      '.eng-spread',
-      '.spread-pop .spread-head',
-      '.spread-pop .plate',
-      '.pair-builds > article',
-      '.spread-compact',
-      '.index-ledger',
-      '.games-spread > article',
-      '.about-block',
-      '.contact-finale'
-    ];
-
-    var targets = $$(selectors.join(', '));
-    var staggerGroups = $$('.campaign-grid-4, .pokedex-trio');
-    staggerGroups.forEach(function (group) {
-      $$('.shot-btn, .device-specimen', group).forEach(function (el, idx) {
-        el.style.setProperty('--stagger', String(idx));
-        targets.push(el);
-      });
-    });
-
-    document.documentElement.classList.add('reveal-ready');
-    var vh = window.innerHeight || 900;
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            io.unobserve(entry.target);
-          }
-        });
+    window.addEventListener(
+      'scroll',
+      function () {
+        if (!scrollRaf) scrollRaf = requestAnimationFrame(updateProgress);
       },
-      { threshold: 0.05, rootMargin: '0px 0px -24px 0px' }
+      { passive: true }
     );
-
-    targets.forEach(function (el) {
-      el.classList.add('reveal-target');
-      var rect = el.getBoundingClientRect();
-      if (rect.top < vh * 0.96) {
-        el.classList.add('is-visible');
-      } else {
-        io.observe(el);
-      }
-    });
-  }
-
-  /* ========================================================================
-     SMART VIEWPORT VIDEO CONTROLLER (AUTO-PLAY IN VIEW / PAUSE OFFSCREEN)
-     ======================================================================== */
-  function initVideoPlayers() {
-    var videos = $$('video.auto-video');
-    if (!videos.length) return;
-
-    if (prefersReducedMotion()) {
-      videos.forEach(function (v) {
-        v.removeAttribute('autoplay');
-        v.pause();
-      });
-      return;
-    }
-
-    if (typeof IntersectionObserver !== 'function') return;
-
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          var v = entry.target;
-          if (v.hidden || v.closest('[hidden]')) return;
-          if (entry.isIntersecting) {
-            if (!v.hasAttribute('data-user-paused')) {
-              v.play().catch(function () {});
-            }
-          } else {
-            v.pause();
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-
-    videos.forEach(function (v) {
-      io.observe(v);
-    });
+    updateProgress();
   }
 
   /* ========================================================================
@@ -2821,5 +2962,4 @@
   initLightbox();
   initCopyEmail();
   initScrollMotion();
-  initVideoPlayers();
 })();
