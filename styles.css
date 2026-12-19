@@ -3395,8 +3395,57 @@ img.square-specimen {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px 24px;
+  gap: 10px 12px;
   margin-top: 28px;
+}
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink);
+  background: transparent;
+  transition:
+    border-color 160ms var(--ease),
+    background-color 160ms var(--ease),
+    color 160ms var(--ease),
+    transform 160ms var(--ease);
+}
+
+.social-link:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--canvas);
+}
+
+.social-link:active {
+  transform: translateY(1px);
+}
+
+.social-icon {
+  flex: none;
+  opacity: 0.85;
+}
+
+.social-arrow {
+  font-size: 12px;
+  opacity: 0.65;
+  transition: transform 160ms var(--ease), opacity 160ms var(--ease);
+}
+
+.social-link:hover .social-icon,
+.social-link:hover .social-arrow {
+  opacity: 1;
+}
+
+.social-link:hover .social-arrow {
+  transform: translate(1px, -1px);
 }
 
 /* --------------------------------------------------------------------------
@@ -3411,7 +3460,7 @@ img.square-specimen {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 24px;
+  gap: 10px 24px;
   padding-top: 22px;
   padding-bottom: 28px;
   font-size: 12.5px;
@@ -3419,8 +3468,26 @@ img.square-specimen {
   color: var(--ink-2);
 }
 
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.footer-links a {
+  color: var(--ink-2);
+  transition: color 140ms var(--ease);
+}
+
+.footer-links a:hover,
 .footer-top:hover {
   color: var(--ink);
+}
+
+.footer-links .footer-top {
+  padding-left: 14px;
+  border-left: 1px solid var(--hairline);
 }
 
 /* --------------------------------------------------------------------------
