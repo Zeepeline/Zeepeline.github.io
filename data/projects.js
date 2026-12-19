@@ -368,6 +368,19 @@
         ]
       },
 
+      strava: {
+        id: 'strava-clone',
+        title: 'Strava Clone',
+        subtitle:
+          'Native iOS fitness & running app built with SwiftUI and The Composable Architecture (TCA) across cleanly separated Data, Domain, and Features layers.',
+        beats: [
+          'Interactive Apple Maps route builder using MapKit MKDirections and current-location retrieval via CoreLocation.',
+          'Social activity feed, community running groups, medals, gear tracking, and a simulated workout recorder with pace, splits, and auto-pause.',
+          'AuthenticationServices Google sign-in, Combine state pipelines, Strava REST & GraphQL client layers, and an AI athlete summary service.'
+        ],
+        note: 'Native iOS · SwiftUI · TCA · MapKit · CoreLocation · GraphQL (local repository)'
+      },
+
       pokedex: {
         id: 'pokedex',
         title: 'Pokédex',
